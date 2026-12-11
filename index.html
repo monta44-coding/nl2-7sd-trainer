@@ -1726,14 +1726,16 @@ function premiseBasis(mode, heroPos, vilPos, hand, ev, effBB){
 }
 
 var recentScores = [];
-function genScenarioOnce(){
+function genScenarioOnce(forcedMode){
   /* ミックスの配分はトーナメントの実戦頻度に寄せる：ほとんどのハンドは「オープン判断」か「オープンへの対応」で決着し、
      3ベットが返るのは自分がオープンした一部のハンドだけ、4ベットまで進むのはさらにその一部だけ。
      オープン44% ／ vsオープン44% ／ vs3ベット8% ／ vs4ベット4%（オープン系で88%） */
   /* 抽選重みは、プレミアム3連続回避の引き直しでvs3ベット／vs4ベットが
-     抑えられる分を補正し、出題結果が44/44/8/4%になるよう少し厚くしてある。 */
+     抑えられる分を補正し、出題結果が44/44/8/4%になるよう少し厚くしてある。
+     forcedMode は引き直し時に同じモードで引き直すための指定で、モード配分を変えない。 */
   var modeRoll = Math.random();
   var mode = state.mode!=="mix" ? state.mode
+    : forcedMode ? forcedMode
     : modeRoll<0.439 ? "open"
     : modeRoll<0.875 ? "vsopen"
     : modeRoll<0.956 ? "vs3bet"
@@ -1824,6 +1826,16 @@ function genScenarioOnce(){
    （3ベット圏）はほぼ常にプレミアム帯のため、局面ごと引き直す。ミックスでは
    モードも引き直されるので3連続は実質起きない。単独モード指定で前提手が常に
    プレミアム帯になる場合（vs4ベット単独など）は、試行上限で打ち切って出す。 */
+/* 自明トラッシュ＝フォールド推奨で許容ラインもない手。判定基準は変えず、
+   出題の選び方だけを調整する：自明トラッシュは一定割合を引き直して境界付近
+   （許容ラインあり）の出題割合を10〜15%に上げ、フォールド推奨が4問連続
+   したら次は参加推奨の手を引いて連続に上限を入れる。引き直しは同じモード
+   内で行うため、モード配分（44/44/8/4%）は変わらない。 */
+var recentFoldStreak = 0;
+function isTrashQuestion(cur){
+  return cur.decision.primary==="fold"
+    && !(cur.decision.acceptable && cur.decision.acceptable.length);
+}
 function genScenario(){
   var prevPremium = recentScores.length>=2
     && recentScores[recentScores.length-1]>=78
@@ -1834,6 +1846,48 @@ function genScenario(){
     cur = genScenarioOnce();
     tries++;
   }
+  /* 自明トラッシュの一定割合を引き直す。引き直した手がプレミアム3連続に
+     なる場合は採用せず、元の手を残して次の抽選に進む（試行上限あり）。 */
+  var trashTries = 0;
+  while(isTrashQuestion(cur) && trashTries<40 && Math.random()<0.72){
+    var cand = genScenarioOnce(cur.mode);
+    trashTries++;
+    if(prevPremium && cand.ev.score>=78) continue;
+    /* 引き直しで強い手ばかり増えないよう、プレミアム帯（スコア78以上）の
+       採用は半分程度に抑える。境界付近と通常の参加推奨はそのまま採用する。
+       vsオープンの7ロー／8ローパット抑制もこれで維持される。 */
+    if(cand.ev.score>=78 && Math.random()<0.55) continue;
+    if(cand.mode==="vsopen" && cand.ev.patValid && cand.ev.patTop<=8 && Math.random()<0.7) continue;
+    cur = cand;
+  }
+  /* フォールド推奨が4問連続したら、次は参加推奨の手を引く（境界付近の
+     参加推奨も含む）。許容ライン付きフォールドでは連続が切れないため、
+     参加推奨を条件にして最大連続を4問に抑える。試行上限を設け、
+     同じモード内でプレミアム回避と両立しない場合はモードを問わず探す。 */
+  if(recentFoldStreak>=4 && cur.decision.primary==="fold"){
+    var foldTries = 0, fallback = null;
+    while(foldTries<80){
+      var cand2 = genScenarioOnce(cur.mode);
+      foldTries++;
+      if(cand2.decision.primary==="fold") continue;
+      if(prevPremium && cand2.ev.score>=78){ if(!fallback) fallback = cand2; continue; }
+      cur = cand2; fallback = null; break;
+    }
+    if(fallback){
+      /* 同じモード内では参加推奨がプレミアム帯しか見つからなかった場合
+         （vs4ベット等）。プレミアム3連続を避けるため、モードを問わず
+         参加推奨・非プレミアムの手を探し、それでも無ければ fallback を使う。
+         発生は稀でモード配分への影響は無視できる。 */
+      var rescueTries = 0;
+      while(rescueTries<80){
+        var cand3 = genScenarioOnce();
+        rescueTries++;
+        if(cand3.decision.primary!=="fold" && cand3.ev.score<78){ fallback = cand3; break; }
+      }
+      cur = fallback;
+    }
+  }
+  recentFoldStreak = cur.decision.primary==="fold" ? recentFoldStreak+1 : 0;
   recentScores.push(cur.ev.score);
   if(recentScores.length>6) recentScores.shift();
   return cur;
