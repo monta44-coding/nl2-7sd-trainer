@@ -1,0 +1,2406 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>NL2-7SDプリフロップトレーナー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1ee; --panel:#ffffff; --panel2:#f6f7f5; --ink:#17201b; --muted:#66736b; --line:#d9dfda;
+  --felt:#14503c; --felt2:#0d3829; --rail:#5b3d26; --gold:#c39a1f; --goldbg:#fdf3cf;
+  --red:#c0392b; --redbg:#fdecea; --green:#177245; --greenbg:#e6f4ec; --blue:#1d5fae; --bluebg:#e8f0fb;
+  --card:#fff; --cardink:#1a1a1a; --shadow:0 6px 24px rgba(20,40,30,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0f1412; --panel:#1a211e; --panel2:#212a26; --ink:#eef3ef; --muted:#9db0a4; --line:#2e3a34;
+  --goldbg:#3a3112; --redbg:#3d1d19; --greenbg:#143527; --bluebg:#162c47; --card:#f7f5ef; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:44px;font-family:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:22px;margin:2px 0 4px;letter-spacing:.02em}
+h1 .en{font-family:"Barlow Condensed",sans-serif;letter-spacing:.08em;color:var(--gold)}
+.sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 14px}
+.sub b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.stat strong{font-size:22px;font-family:"Barlow Condensed",sans-serif;letter-spacing:.03em}
+.stat strong em{font-style:normal;font-size:13px;color:var(--muted)}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);margin-bottom:12px}
+.ctl-label{font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.08em;margin:2px 0 7px}
+.seg{display:flex;flex-wrap:wrap;gap:7px}
+.seg button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:11px;padding:9px 10px;font-weight:800;font-size:13.5px;cursor:pointer}
+.seg button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:1px}
+.seg button.on{border-color:var(--felt);background:var(--felt);color:#fff}
+.seg button.on small{color:#bfe3d3}
+.seg.small button{flex:0 1 auto;padding:7px 13px;font-size:13px}
+.seg.small button.on{background:var(--gold);border-color:var(--gold);color:#241b00}
+.ctl-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+@media(max-width:640px){.ctl-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+.table-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.scenario-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;border-radius:999px;padding:6px 12px}
+.badge.mode{background:var(--goldbg);color:#7a5c00}
+@media(prefers-color-scheme:dark){.badge.mode{color:#ffd95e}}
+.badge.stack{background:var(--bluebg);color:var(--blue)}
+.badge.blind{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.scenario-text{font-size:15.5px;font-weight:700;line-height:1.65;margin:0 0 4px}
+.scenario-text .hl{color:var(--red)}
+.scenario-sub{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 10px}
+.felt{position:relative;background:radial-gradient(ellipse at 50% 42%,var(--felt) 0%,var(--felt2) 78%);border:10px solid var(--rail);border-radius:180px;height:316px;margin:6px 0 14px;overflow:hidden}
+.felt::after{content:"2-7 SINGLE DRAW";position:absolute;inset:59% 0 auto;text-align:center;color:rgba(255,255,255,.20);font-family:"Barlow Condensed",sans-serif;font-size:18px;line-height:1;letter-spacing:.35em}
+.pot{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;color:#fff;z-index:2}
+.pot small{display:block;font-size:10.5px;line-height:1.2;letter-spacing:.15em;opacity:.75;font-weight:700}
+.pot strong{font-family:"Barlow Condensed",sans-serif;font-size:27px;line-height:1.1}
+.pot .act{font-size:11px;line-height:1.3;background:rgba(0,0,0,.38);border-radius:999px;padding:3px 10px;margin-top:4px;display:inline-block;white-space:nowrap}
+.seat{position:absolute;width:86px;transform:translate(-50%,-50%);text-align:center;z-index:3}
+.seat .ava{width:40px;height:40px;border-radius:50%;margin:0 auto;background:#2b2b2b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;border:2.5px solid #cfcfcf;font-family:"Barlow Condensed",sans-serif;letter-spacing:.04em}
+.seat .nm{font-size:10.5px;line-height:14px;height:14px;color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.6);margin-top:2px}
+.seat .stk{font-size:10px;line-height:13px;color:#ffe9a8;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.seat .tag{font-size:9.5px;line-height:13px;font-weight:900;border-radius:5px;padding:1px 6px;display:inline-block;margin-top:1px;white-space:nowrap}
+.tag.blindp{font-size:9px;padding:1px 5px}
+.tag.fold{background:rgba(0,0,0,.45);color:#bbb}
+.tag.open{background:#e9b949;color:#241b00}
+.tag.r3{background:#d84f3d;color:#fff}
+.tag.blindp{background:#3d7bd6;color:#fff}
+.seat.hero .ava{background:var(--gold);color:#241b00;border-color:#fff;box-shadow:0 0 0 4px rgba(255,210,63,.45)}
+.seat.villain .ava{background:#7c2318;border-color:#ffb3a6}
+.seat.dim{opacity:.45}
+.dealer{position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;color:#222;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);z-index:4}
+@media(max-width:560px){.felt{height:278px;border-width:7px}.felt::after{font-size:14px}.pot{top:46%}.pot strong{font-size:22px}.pot .act{font-size:10.5px;padding:2px 8px}.seat{width:70px}.seat .ava{width:33px;height:33px;font-size:10.5px}.tag.blindp{font-size:8.5px;padding:1px 4px}}
+.hand-zone{text-align:center;padding:4px 0 2px}
+.hand-zone .who{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.06em}
+.cards{display:flex;justify-content:center;gap:7px;margin:9px 0 6px;flex-wrap:nowrap}
+.pcard{width:62px;height:88px;background:var(--card);border-radius:9px;border:1px solid #c9c9c9;box-shadow:0 3px 8px rgba(0,0,0,.18);position:relative;flex:none}
+.pcard .r{position:absolute;top:5px;left:7px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1}
+.pcard .s{position:absolute;top:28px;left:8px;font-size:16px;line-height:1}
+.pcard .big{position:absolute;right:6px;bottom:4px;font-size:27px;line-height:1;opacity:.92}
+.pcard.red{color:#c0272d}.pcard.black{color:#20242a}
+.pcard.keep{outline:3px solid var(--gold);outline-offset:1px}
+.pcard.discard{opacity:.38;filter:grayscale(.5)}
+@media(max-width:560px){.pcard{width:52px;height:75px}.pcard .r{font-size:20px}.pcard .big{font-size:22px}}
+.hand-meta{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:7px}
+.chip{font-size:12px;font-weight:800;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.chip.gold{background:var(--goldbg);border-color:transparent}
+.meter{max-width:520px;margin:10px auto 0;text-align:left}
+.meter small{font-size:11px;color:var(--muted);font-weight:800}
+.meter .bar{height:9px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.meter .fill{height:100%;background:linear-gradient(90deg,#7fb069,var(--gold),#d84f3d);width:0%;transition:width .5s}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.actions.two{grid-template-columns:repeat(2,1fr)}
+.act-btn{border:none;border-radius:14px;padding:13px 8px;font-size:16.5px;font-weight:900;cursor:pointer;color:#fff;line-height:1.3}
+.act-btn small{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px}
+.act-btn.fold{background:#5c6660}.act-btn.call{background:var(--blue)}.act-btn.raise{background:#b03a2a}
+.act-btn:disabled{opacity:.45;cursor:default}
+.act-btn.picked{outline:4px solid var(--gold);outline-offset:2px}
+.feedback{margin-top:14px;border-radius:16px;padding:15px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--greenbg);border:1.5px solid var(--green)}
+.feedback.part{background:var(--goldbg);border:1.5px solid var(--gold)}
+.feedback.bad{background:var(--redbg);border:1.5px solid var(--red)}
+.fb-title{font-size:18px;font-weight:900;margin:0 0 3px}
+.fb-rec{font-size:14px;font-weight:800;margin:0 0 8px}
+.fb-body{font-size:13.5px;line-height:1.8}
+.fb-body ul{margin:6px 0;padding-left:19px}
+.fb-body li{margin:2px 0}
+.next-btn{width:100%;margin-top:12px;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-size:16px;font-weight:900;padding:13px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.panel h2{font-size:16px;margin:0 0 9px}
+.panel h2 span{color:var(--gold)}
+.panel p,.panel li{font-size:13px;line-height:1.75}
+.panel ul,.panel ol{margin:4px 0;padding-left:19px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:11px}
+.rankrow{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.rankrow:last-child{border-bottom:none}
+.rankrow .no{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--gold);font-size:17px;min-width:22px}
+.rankrow small{color:var(--muted)}
+.vsrow{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.7}
+.vsrow:last-child{border-bottom:none}
+.vsrow b{white-space:nowrap}
+.vsrow small{color:var(--muted);display:block}
+.hist{margin-top:12px}
+.hist-item{display:flex;gap:9px;align-items:center;font-size:12.5px;padding:8px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hist-item:last-child{border-bottom:none}
+.hist-item .res{font-weight:900;min-width:34px}
+.res.ok{color:var(--green)}.res.mid{color:var(--gold)}.res.ng{color:var(--red)}
+.hist-item .meta{color:var(--muted)}
+.empty-note{color:var(--muted);font-size:13px}
+.foot{color:var(--muted);font-size:11.5px;line-height:1.7;margin-top:14px;text-align:center}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+@media(max-width:560px){.tool-grid{grid-template-columns:1fr}}
+.tool-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:12px 12px;font-weight:800;font-size:14px;cursor:pointer;text-align:left;line-height:1.4}
+.tool-btn small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:2px}
+.tool-btn.primary{background:var(--felt);border-color:var(--felt);color:#fff}
+.tool-btn.primary small{color:#bfe3d3}
+.tool-btn.danger{color:var(--red)}
+.data-msg{margin-top:10px;font-size:13px;line-height:1.7;border-radius:10px;padding:9px 11px;display:none}
+.data-msg.show{display:block}
+.data-msg.ok{background:var(--greenbg);border:1px solid var(--green)}
+.data-msg.err{background:var(--redbg);border:1px solid var(--red)}
+.reset-box{margin-top:10px;background:var(--redbg);border:1.5px solid var(--red);border-radius:12px;padding:12px}
+.reset-box p{margin:0 0 9px;font-size:13.5px;line-height:1.7}
+.reset-box .row{display:flex;gap:8px;flex-wrap:wrap}
+.reset-box button{flex:1;border-radius:10px;padding:10px;font-weight:900;cursor:pointer;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.reset-box button.confirm{background:var(--red);border-color:var(--red);color:#fff}
+.fb-why{margin-top:10px;background:rgba(255,255,255,.45);border:1px dashed currentColor;border-radius:12px;padding:11px 13px}
+.fb-why b.t{display:block;font-size:14px;margin-bottom:4px}
+.fb-why ul{margin:4px 0 2px;padding-left:19px}
+.fb-why li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="en">NL 2-7 SINGLE DRAW</span> プリフロップ・トレーナー</h1>
+  <p class="sub">7-max専門、想定は<b>BBアンティありのトーナメント</b>です。判断基準は<b>ポジション別の標準レンジ</b>です。ミックスモードの出題比率はトーナメントの実戦頻度に合わせ、オープン判断とオープンへの対応が中心（合計88%）で、vs3ベット・vs4ベットは実戦どおり少数です。<b>①オープン判断</b>／<b>②オープンへの対応（コール・3ベット・フォールド）</b>／<b>③3ベットへの対応（4ベット・コール・フォールド）</b>／<b>④4ベット（ほぼオールイン）への対応（コール・フォールド）</b>の4スポットを、ポジション・有効スタック・相手のポジションを変えながら練習できます。キーワードは「ストレートドロー（SD）なし（2を含む6以下4枚のプレミアムドローだけ例外）」と「ポジションごとの参加率」です。</p>
+
+  <div class="stats">
+    <div class="stat"><small>回答数</small><strong id="stTotal">0</strong></div>
+    <div class="stat"><small>正解率（許容含む）</small><strong id="stAcc">—</strong></div>
+    <div class="stat"><small>連続正解</small><strong id="stStreak">0<em> 問</em></strong></div>
+    <div class="stat"><small>現在のランク</small><strong id="stRank" style="font-size:19px">見習い</strong></div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl-grid">
+      <div>
+        <p class="ctl-label">出題モード</p>
+        <div class="seg" id="modeSeg">
+          <button data-mode="mix" class="on">ミックス<small>トーナメント比率（オープン系88%）</small></button>
+          <button data-mode="open">オープン<small>自分が最初</small></button>
+          <button data-mode="vsopen">vs オープン<small>コール / 3bet / Fold</small></button>
+          <button data-mode="vs3bet">vs 3ベット<small>4bet / コール / Fold</small></button>
+          <button data-mode="vs4bet">vs 4ベット<small>コール / Fold</small></button>
+        </div>
+      </div>
+      <div>
+        <p class="ctl-label">有効スタック</p>
+        <div class="seg small" id="stackSeg">
+          <button data-stack="any" class="on">ランダム</button>
+          <button data-stack="shallow">浅い 〜40BB</button>
+          <button data-stack="mid">標準 40〜80BB</button>
+          <button data-stack="deep">深い 80BB〜</button>
+        </div>
+        <p class="ctl-label" style="margin-top:10px">テーブル人数</p>
+        <div class="seg small" id="playerSeg">
+          <button data-players="any" class="on">ランダム</button>
+          <button data-players="7">7人</button>
+          <button data-players="6">6人</button>
+          <button data-players="5">5人</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="scenario-head">
+      <span class="badge mode" id="qMode">出題</span>
+      <span>
+        <span class="badge stack" id="qStack">—</span>
+        <span class="badge blind" id="qBlind">—</span>
+      </span>
+    </div>
+    <p class="scenario-text" id="qText">—</p>
+    <p class="scenario-sub" id="qSub">—</p>
+
+    <div class="felt" id="felt">
+      <div class="pot"><small>POT</small><strong id="potAmt">3.0 BB</strong><br><span class="act" id="potAct">SB/BB＋アンティ</span></div>
+    </div>
+
+    <div class="hand-zone">
+      <span class="who">あなたのハンド（ヒーロー：<span id="heroPosLabel">—</span>）</span>
+      <div class="cards" id="cards"></div>
+      <div class="hand-meta" id="handMeta"></div>
+      <div class="meter"><small>プリフロップ・ハンドスコア（目安 / 100）— 回答後に内訳を表示</small><div class="bar"><div class="fill" id="scoreFill"></div></div></div>
+    </div>
+
+    <div class="actions" id="actions"></div>
+
+    <div class="feedback" id="feedback">
+      <p class="fb-title" id="fbTitle"></p>
+      <p class="fb-rec" id="fbRec"></p>
+      <div class="fb-body" id="fbBody"></div>
+      <button class="next-btn" id="nextBtn">次の問題へ →</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>参加ハンドの基本方針 <span>— 基本の考え方</span></h2>
+      <ul>
+        <li><b>パットと二重入口：</b>Tロー以下が基本。ポジションが良くなるにつれてJロー系も参加します。Jローは相手のチェンジに対して勝率51%〜57%程度の「薄い勝ち」なので、過信は禁物です。完成形は<b>パット入口とドロー入口の二重入口</b>で見ます。<b>Tロー以下の完成形は原則崩しません。</b>例外は3ベットを受けたT8ロー級（OOPなら87ドローとしてコール、IPなら87ドローとして4ベット）と、2を含む6以下4枚残しのプレミアムドロー（下の「1枚チェンジ」参照）です。98ロー級は「9ロー以下」のパットに含まれ、3ベットに対してはパットとして4ベットします。4ベットを受けた場合はT8ローの例外は適用せずパット基準で判定しますが、プレミアムドロー残しのTロー級だけは崩して引く形でコールします。たとえば2-4-5-7-9は完成形のクラスが97ローで、9を切って7ローを狙う形にはしません。パット基準（下の表）の外側ならフォールドです。一方<b>Jローは弱い完成形</b>で、パット基準に届く局面ではパットとして、届かない局面でもドロー基準に一致すればドローとして参加できます。例：J-8-7-3-2はパット3ベット圏（Tロー以下）に届きませんが、Jを切る87ドローとして3ベット圏に入ります。2-5-7-T-JはパットJTローとしては圏外ですが、2-5-7残しの8以下3枚（2枚チェンジ）としてBB対COオープンのコール圏に入ります。どちらにも届かなければ、Jローでもフォールドです。</li>
+        <li><b>1枚チェンジ：</b>ポジション次第で9ローやTロードローまで参加。基本条件は<b>ストレートドロー（SD）もフラッシュドロー（FD）もないこと</b>。SDは4枚連続の形だけではなく、8-7-5-4残し（6を引くと4-5-6-7-8のストレート）のような、1枚でストレートが完成する形すべてが該当します。FDは残す4枚が同スートの形で、同スートを引くとフラッシュが完成するため、そのアウトは使えません。SDと同様にドロー失格です。<b>唯一の例外が、2を含む6以下4枚（2-3-4-5／2-3-4-6／2-3-5-6／2-4-5-6）残しのプレミアムドロー（ナッツドロー）</b>です。ストレートになるランクは1つだけで、7を引けば75〜76ロー、8を引けば85〜86ローになるナッツ級を引けるため、SDがあっても失格にせず最上位ドロー級として扱います（UTG含む全ポジションでオープン、オープンには3ベット、3ベットにはOOPでコール・IPで4ベット、4ベットにはコール）。ただし残し4枚が同スートのFDは例外にならず失格です。</li>
+        <li><b>SDがある形でもJローなら参加：</b>例＝4-5-6-7＋J は「J7ロー」としてパットでも使えます。ただし 4-5-6-7-7 はパットにならず、1枚引きの形もSDありになるため降ります（ペア自体が減点なのではなく、パットという逃げ道がないことが理由です）。</li>
+        <li><b>2枚チェンジ：</b>オープンはBTN/SBのみ「8以下3枚」で参加可能で、オープンへのコールはBB対CO/BTN/SBだけです。Jローの完成形でも、8以下3枚を残せる形（例：2-5-7-T-Jの2-5-7残し）はこの入口で参加できます。ただし 8-7-6 や 6-5-4 のような<b>3枚連続（3連）形</b>は、引く2枚の一部がストレートになってアウツが削れるため一段弱く、本線はバラけた3枚（例：8-3-2）です。3連形が圏内に入るのは、トップ7以下の低い連（7-6-5、6-5-4、5-4-3）でBBがSBオープンにコールする場面だけで、8-7-6は圏外です。</li>
+        <li><b>アーリーは固く：</b>ノーリミットでは弱いハンドで入ると大きな3ベットをされて降りる場面が多いため、アーリーのレンジは2-7 TDより絞ります。コールできる／4ベットできるハンドの割合を高く保つことが大切です。</li>
+      </ul>
+      <p style="margin:9px 0 0">⚠️ <b>罠ハンド：</b>2を含む6以下4枚のプレミアムドローを除き、4枚連続（3-4-5-6など）だけでなく、8-7-5-4のようなガットショット形もSDありで、1枚ドローとしては失格です。3-4-5-6残しは2・7のどちらを引いてもストレートになるため、7ロー自体が作れません。残す4枚が同スートのフラッシュドロー（FD）もSDと同様に失格です。同スートを引くとフラッシュが完成するため、そのアウトは使えません。5枚フラッシュも当然使えません。エースは一番大きなカードです。<b>ペア自体は減点ではありません。</b>プレイハンドでは、外すカードが残すカードと重なるペア（例：8-7-3-2-2の2）はブロッカーになり、相手がそのランクを持つ組み合わせと、自分が引くときにペアになる悪いアウトの両方を減らすため、むしろプラスです。トラッシュハンドでも、弱い理由は形自体が基準に届かないことであって、ペアの有無ではありません。重なりが効くのは、異なるランクが足りず1枚引きの形自体が作れない場合だけです。</p>
+    </div>
+
+    <div class="panel">
+      <h2>ポジション別 <span>オープンレンジ</span></h2>
+      <table>
+        <tr><th>ポジション</th><th>参加率</th><th>パット</th><th>1枚チェンジ ※</th><th>2枚</th></tr>
+        <tr><td><b>UTG</b></td><td>約10%</td><td>Tロー以下</td><td>8ロードロー以下（2を含む6以下中心の4枚）</td><td>なし</td></tr>
+        <tr><td><b>UTG+1</b></td><td>約14%</td><td>Tロー以下＋J8弱形</td><td>96ロードロー以下</td><td>なし</td></tr>
+        <tr><td><b>HJ</b></td><td>約18%</td><td>UTG+1と同じ</td><td>9ロードロー以下</td><td>なし</td></tr>
+        <tr><td><b>CO</b></td><td>約27%</td><td>J9ロー以下</td><td>Tロードロー以下</td><td>なし</td></tr>
+        <tr><td><b>BTN/SB</b></td><td>約40%</td><td>J9ロー以下</td><td>Tロードロー</td><td>8以下3枚</td></tr>
+      </table>
+      <p style="margin:9px 0 0">※ 1枚チェンジは<b>SD・FDなし</b>が基本条件で、2を含む6以下4枚のプレミアムドローだけSD失格の例外です（FDは失格のまま）。このトレーナーでは UTG+1 を「MP」表記で出題します。</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>相手のオープンへの対応 <span>— 3bet / コール</span></h2>
+      <div class="vsrow"><b>相手 UTG / UTG+1 / HJ → 自分 Any</b><small>3bet：9ロー以下のパット（97ロー・98ローを含む）、T8ロー以下のパット、8ロードロー（SD・FDなし）／ コール：96ロードロー（SD・FDなし）</small></div>
+      <div class="vsrow"><b>相手 CO → 自分 BTN</b><small>3bet：Tロー以下パット、8ロードロー（SD・FDなし）／ コール：9ロードロー（SD・FDなし）</small></div>
+      <div class="vsrow"><b>相手 CO / BTN → 自分 SB</b><small>3bet：Tロー以下パット、8ロードロー（SD・FDなし）／ コール：なし</small></div>
+      <div class="vsrow"><b>相手 CO / BTN → 自分 BB</b><small>3bet：Tロー以下パット、8ロードロー（SD・FDなし）／ コール：9ロードロー、8以下3枚</small></div>
+      <div class="vsrow"><b>相手 SB → 自分 BB</b><small>3bet：Tロー以下パット、9ロードロー（SD・FDなし）／ コール：8以下3枚。ただし浅いスタック（40BB未満）では9ロードローは3betせずコールに回します（天井9ローのドローで上げると、4betオールインに対して降りるかコールオフかの二択になるため）。浅いときの3betドローは8ロードロー以下だけです</small></div>
+      <p style="margin:9px 0 0"><b>プレミアムドロー：</b>2を含む6以下4枚残しは、相手・自分の組み合わせを問わず3ベット級です。バランス調整でコールに回すこともありません（残し4枚同スートのFDだけ失格）。</p>
+      <p style="margin:9px 0 0"><b>バランス調整：</b>8ロードローは全部を3ベットに入れません。ブロッカーになるペアを持つ形（例：87322）とJを外す形（例：J8732）は3ベットへ、それ以外（例：Q8732、K8732、A8732）はコールへ回します。J8732は完成形のクラスがJ8ローでパットの3ベット圏（Tロー以下）には届きませんが、Jを切る87ドローとして3ベット圏に入ります（二重入口）。87322は外す2が残す2と重なっており、自分が2を2枚押さえる分、相手が2を持つ組み合わせ（強いパットやドローの多く）が減るブロッカーです。引くときに2でペアになる悪いアウトも1枚減るため、同じ8-7-3-2残しでもQ・K・Aを外す形よりわずかに強くなります。コール側にも強いドローを残すことで、相手がポストドローで簡単にブラフを打てなくなります。</p>
+      <p style="margin:9px 0 0"><b>IPのナッツ級パットはコールも許容：</b>標準は3ベットのままですが、自分がIP（例：BTN対CO、BB対SB）で、パットがナッツ級（86ロー以下）の場合に限り、低頻度のコールも許容判定になります。コール圏にナッツ級が混ざることでコールが「ドローだけ」と読み切られず、相手のポストドローのブラフや薄いバリューを抑えられます。OOP（SBなど）や、87ロー以上のラフな8ロー、9ロー・Tロー級のパットにはこの許容はありません。</p>
+      <p style="margin:9px 0 0"><b>2枚チェンジの段差：</b>「8以下3枚」でも形で差があります。バラけた3枚（例：8-3-2）が本線で、8ロー以下の完成率は約8.9%。3枚連続の3連形は引く2枚の一部がストレートになってアウツが削れ、完成率は 8-7-6 で約7.4%、7-6-5 で約5.9%、6-5-4 で約4.4%まで下がります。そのため3連形が圏内に入るのは、トップ7以下の低い連（7-6-5、6-5-4、5-4-3など）で BB が SB オープンにコールする場面だけ。トップ8の 8-7-6 は完成しても8ロー止まりのため圏外です。1枚ドローがダメなハンド（例：4-5-6-7-7）で7を2枚とも外す 6-5-4 残しはこの3連形で、外す7が2枚とも死に札になる分、完成率は約3.7%まで落ちます。</p>
+    </div>
+
+    <div class="panel">
+      <h2>3betサイズと、その先 <span>— 4bet判断</span></h2>
+      <ul>
+        <li><b>オープンサイズ：</b>一律<b>3BB</b>です。</li>
+        <li><b>3betサイズ（オープン3bbの場合）：</b>IPは約3倍＝<b>9bb</b>、OOPは約4倍＝<b>12bb</b>。OOPはポジション不利を補うため大きめにし、相手の参加コストを上げます。</li>
+        <li><b>4bet：</b>通常は<b>オールイン（またはほぼオールイン）</b>。ただしレンジが非常に限られるため、30bb程度に刻む選択肢もあります（ドロー後にもアクションできる状況を作るため）。</li>
+      </ul>
+      <div class="vsrow"><b>自分のオープンに3betされたら</b><small>4bet：9ロー以下のパット（97ロー・98ローを含む。例：9-8-7-3-2はパットで4ベット）／IPでJまたはTを含む8ロードロー（SD・FDなし。例：J-8-7-3-2、T-8-7-3-2）／SD・FDがない7ロードローの一部。コール：SD・FDがない8ロー以下のドロー（3betがオールインキャップに近い場合はSD・FDがない7ロードローでもコール）。2を含む6以下4枚のプレミアムドローはSDがあっても例外で、OOPならコール、IPなら4ベットします（Tロー完成形でも、パット入口で届かないこの局面では崩して引く形で判定します）。完成形は二重入口で見ます。原則Tロー以下は崩しませんが、例外として3ベットを受けたT8ロー級（例：T-8-7-3-2）は、パットの4ベット圏（9ロー以下）には届かなくても、Tを切った87ドロー（SD・FDなし）として、OOPならコール、IPなら4ベットします。Jローは8ロードロー以下（SD・FDなし）の形なら崩して参加でき、IPでJを含む形は4ベット、OOPではコールです。フォールド：9ロードローや2枚チェンジハンドは素直に降りる</small></div>
+      <div class="vsrow"><b>自分が3betして4bet（ほぼオールイン）されたら</b><small>コール：パットは96ロー以下（相手がレイト扱い＝CO／BTN／SBなら97ローまで）／ ドローはSD・FDがない86ロードロー以下と、SD失格の例外である2を含む6以下4枚のプレミアムドロー（86ロードロー以下と同等以上の最上位ドロー級）。それ以外はフォールド。97ロー・98ロー・T8ローのようなTロー以下の完成形は、9やTを切るドローとしてではなく完成形のクラスにこのコール基準を当てはめ、届かなければフォールドです（IPでも98ロー・T8ローを崩してコールはしません。ただし2を含む6以下4枚残しのプレミアムドローになるTロー級だけは例外で、崩して引く形でコールします）。Jローだけは86ロードロー以下（SD・FDなし）の形ならドローとしてコールできます。CO／BTN／SBはいずれもオープンレンジが広く（SBはBTN並みの約40%）、4betレンジにもドローやT・Jローのパットが混ざるため、パット97ローでも価格が合います。UTG／MP／HJ相手は96ロー以下が基準で、97ローはフォールド推奨（コールは境界の許容）です。4betまで入ると残りスタックが少ないため、ドローハンドでコールするには相当強い形が必要です</small></div>
+    </div>
+  </div>
+
+  <div class="panel hist">
+    <h2>セッション履歴</h2>
+    <div id="histList"><p class="empty-note">まだ回答がありません。上の問題に答えると、ここに判断ログが残ります。下の「成績をファイルに保存」から端末に残せます。</p></div>
+  </div>
+
+  <div class="panel" style="margin-top:12px">
+    <h2>配布と成績の保存 <span>— ファイルで配る・端末に残す</span></h2>
+    <p style="margin:0">トレーナー本体は1つのHTMLファイルとしてダウンロードできます。そのファイルを送れば、受け取った人もブラウザでそのまま開いて使えます。成績はファイルに書き出して端末に保存し、次回そのファイルを読み込めば続きから集計できます。</p>
+    <div class="tool-grid">
+      <button class="tool-btn primary" id="dlAppBtn" type="button">トレーナーをダウンロード<small>単体HTMLファイル（.html）で保存して配布できます</small></button>
+      <button class="tool-btn" id="exportBtn" type="button">成績をファイルに保存<small>回答数・正解率・連続記録・履歴をJSONで書き出します</small></button>
+      <button class="tool-btn" id="importBtn" type="button">成績ファイルを読み込む<small>保存したJSONを選ぶと成績と履歴が復元されます</small></button>
+      <button class="tool-btn danger" id="resetBtn" type="button">成績をリセット<small>回答数・正解率・履歴をすべて消します</small></button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <div class="data-msg" id="dataMsg" role="status" aria-live="polite"></div>
+    <div class="reset-box" id="resetBox" hidden>
+      <p><b>成績をリセットしますか？</b><br>回答数・正解率・連続正解・履歴がすべて消えます。先に「成績をファイルに保存」しておくと、後から読み込んで戻せます。</p>
+      <div class="row">
+        <button type="button" id="resetCancel">キャンセル</button>
+        <button type="button" class="confirm" id="resetConfirm">リセットする</button>
+      </div>
+    </div>
+    <p style="margin:10px 0 0;color:var(--muted);font-size:12.5px;line-height:1.7">使い方：①配りたいときは「トレーナーをダウンロード」で保存したHTMLを相手に送ります。相手はダブルクリック／タップでブラウザで開けます（ネット接続時はフォント読み込みに使いますが、本体はファイル単体で動きます）。②自分の成績を残したいときは、練習後に「成績をファイルに保存」を押して端末に保存してください。次に開いたとき「成績ファイルを読み込む」で同じファイルを選べば復元されます。別の端末へ移すときも同じファイルを使います。</p>
+  </div>
+
+  <p class="foot">このトレーナーの推奨は、プリフロップの標準レンジ（参加率・パット／ドローの基準、3bet/コール、4bet判断）をもとに判定しています。境界付近のハンドでは「許容」判定も用意しています。実際の卓では相手の傾向やゲームの流れで最適解は変わります。</p>
+</div>
+
+<script>
+"use strict";
+/* ============ basic data ============ */
+var POS = ["UTG","MP","HJ","CO","BTN","SB","BB"];
+var POS_JP = {UTG:"アンダー・ザ・ガン",MP:"ミドル（UTG+1）",HJ:"ハイジャック",CO:"カットオフ",BTN:"ボタン",SB:"スモールブラインド",BB:"ビッグブラインド"};
+var POST_RANK = {SB:0, BB:1, UTG:2, MP:3, HJ:4, CO:5, BTN:6};
+function isIP(heroPos, vilPos){ return POST_RANK[heroPos] > POST_RANK[vilPos]; }
+/* vs4ベットでパット97ローまで受けられる相手＝CO／BTN／SB。いずれもオープンレンジが広く（SBはBTN並みの約40%）、4ベットレンジにもドローや弱めのパットが混ざるため「レイト扱い」とする。UTG／MP／HJ相手は96ロー以下が基準。 */
+function isLatePos(pos){ return pos==="CO" || pos==="BTN" || pos==="SB"; }
+var SUITS = [{s:"♠",c:"black"},{s:"♥",c:"red"},{s:"♦",c:"red"},{s:"♣",c:"black"}];
+var RANK_L = {11:"J",12:"Q",13:"K",14:"A"};
+function rankLabel(r){ return r<=10 ? String(r) : RANK_L[r]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ============ hand generation (weighted templates) ============ */
+function makeCard(r, suitIdx){ return {r:r, suit:SUITS[suitIdx % 4]}; }
+function buildFromRanks(ranks, flushTrap){
+  var suits;
+  if(flushTrap){ var s0 = Math.floor(Math.random()*4); suits = ranks.map(function(){ return s0; }); }
+  else{
+    /* 同じランクのカードに同じスートを割り当てると、実在しない重複カードになる。
+       ペア形のテンプレートでも重複が出ないよう、割当をやり直して検証する。 */
+    do{
+      suits = shuffle([0,1,2,3,0,1].slice(0, ranks.length));
+    } while(suits.every(function(x){ return x===suits[0]; })
+      || ranks.some(function(r,i){ return ranks.some(function(r2,j){ return j>i && r2===r && suits[j]===suits[i]; }); }));
+  }
+  return ranks.map(function(r,i){ return makeCard(r, suits[i]); });
+}
+var TEMPLATES = [
+  {w:1,  gen:function(){ return pick([[2,3,4,5,7],[2,3,4,6,7],[2,3,5,6,7],[2,3,5,4,7],[2,4,5,6,7]]); }, tag:"pat7"},
+  {w:1,  gen:function(){ return pick([[2,3,4,5,8],[2,3,4,7,8],[2,3,5,6,8],[2,4,5,6,8],[2,3,6,7,8],[3,4,5,7,8],[2,4,6,7,8]]); }, tag:"pat8"},
+  {w:2,  gen:function(){ return pick([[2,3,4,5,9],[2,3,4,8,9],[2,3,7,8,9],[2,4,5,7,9],[3,4,5,6,9],[2,3,5,7,9],[2,4,6,8,9],[3,5,6,7,9]]); }, tag:"pat9"},
+  {w:3,  gen:function(){ return pick([[2,3,4,5,10],[2,3,4,9,10],[2,5,7,8,10],[2,3,5,8,10],[2,3,8,9,11],[2,4,6,9,11],[2,3,7,8,11],[2,3,4,6,11],[3,4,7,9,11],[2,5,6,9,10]]); }, tag:"patT"},
+  {w:6,  gen:function(){ return pick([[2,3,7,8,12],[2,4,5,9,12],[2,3,4,8,13],[2,5,7,9,13],[3,4,6,8,12],[2,3,6,9,14],[2,4,7,8,14],[3,5,7,8,13]]); }, tag:"patWeak"},
+  {w:2,  gen:function(){ var k=pick([11,12,13,14]); return pick([[2,3,4,7,k],[2,3,5,7,k],[2,4,5,7,k],[2,3,4,5,k],[2,3,6,7,k]]); }, tag:"draw7"},
+  {w:5,  gen:function(){ var k=pick([10,11,12,13,14]); return pick([[2,3,4,8,k],[2,3,5,8,k],[2,4,7,8,k],[2,3,7,8,k],[2,5,6,8,k],[2,3,6,8,k]]); }, tag:"draw8"},
+  {w:8,  gen:function(){ var k=pick([11,12,13,14]); return pick([[2,3,8,9,k],[2,5,7,9,k],[3,4,7,9,k],[2,3,4,9,k],[4,5,7,9,k],[2,3,6,9,k],[2,4,5,9,k],[3,5,6,9,k]]); }, tag:"draw9"},
+  {w:7,  gen:function(){ var k=pick([11,12,13,14]); return pick([[2,3,8,10,k],[2,4,7,10,k],[2,5,8,10,k],[3,4,6,10,k],[2,3,9,10,k],[2,6,7,10,k],[4,5,8,10,k]]); }, tag:"drawT"},
+  {w:7,  gen:function(){ var k=pick([12,13,14]); return pick([[2,3,7,k,13],[2,3,4,k,12],[2,4,7,k,14],[2,5,7,k,12],[2,3,8,k,14],[3,4,7,k,13]]); }, tag:"draw2s"},
+  {w:7,  gen:function(){ return pick([[3,4,5,6,13],[3,4,5,6,12],[4,5,6,7,14],[4,5,6,7,11],[2,3,4,5,13],[5,6,7,8,12]]); }, tag:"straightTrap"},
+  {w:9,  gen:function(){ return pick([[2,2,3,4,7],[3,3,4,5,8],[2,4,4,7,9],[5,5,6,7,2],[4,5,6,7,7],[2,3,8,8,11],[6,6,7,8,3],[2,9,9,11,13]]); }, tag:"paired"},
+  {w:10,  gen:function(){ return pick([[2,7,9,11,13],[3,6,10,12,14],[2,8,11,12,13],[4,7,10,11,14],[2,5,10,13,14],[3,8,9,12,14],[5,7,11,13,14],[2,6,9,12,13]]); }, tag:"rough"},
+  {w:22, gen:function(){ return pick([[9,11,12,13,14],[8,10,12,13,3],[10,11,13,14,6],[9,10,11,12,2],[2,9,11,13,14],[5,8,11,12,14],[3,10,12,13,14],[6,9,11,12,13],[2,8,10,13,14],[4,9,10,12,14],[7,10,11,13,14],[2,11,12,13,14],[8,9,12,13,14],[3,7,11,12,14],[5,9,10,13,14],[2,10,11,12,14]]); }, tag:"trash"}
+];
+function genHand(){
+  var total = TEMPLATES.reduce(function(s,t){ return s+t.w; },0);
+  var roll = Math.random()*total, t = TEMPLATES[0];
+  for(var i=0;i<TEMPLATES.length;i++){ roll -= TEMPLATES[i].w; if(roll<=0){ t = TEMPLATES[i]; break; } }
+  var ranks = t.gen().slice(0,5).map(function(x){ return Math.max(2, Math.min(14, x)); });
+  while(ranks.length<5){ var r = 2+Math.floor(Math.random()*12); if(ranks.indexOf(r)<0) ranks.push(r); }
+  var cards = buildFromRanks(ranks, t.tag==="straightTrap" && Math.random()<0.3);
+  return shuffle(cards);
+}
+function randomHand(){
+  var deck=[]; for(var r=2;r<=14;r++) for(var s=0;s<4;s++) deck.push(makeCard(r,s));
+  return shuffle(deck).slice(0,5);
+}
+
+/* ============ hand evaluator ============ */
+function combos(arr,k){
+  var out=[];
+  (function rec(start,cur){ if(cur.length===k){ out.push(cur.slice()); return; } for(var i=start;i<arr.length;i++){ cur.push(arr[i]); rec(i+1,cur); cur.pop(); } })(0,[]);
+  return out;
+}
+function isStraight(ranksSorted){
+  for(var i=1;i<ranksSorted.length;i++) if(ranksSorted[i]-ranksSorted[i-1]!==1) return false;
+  return true;
+}
+/* 残す4枚のストレートドロー（SD）判定。4枚が完全に連続していなくても、
+   1枚引いてストレートが完成する形はすべてSDあり。
+   例：8-7-5-4 は6を引くと4-5-6-7-8のストレートになるガットショット形で、SDあり。
+   2-3-4-6（5で完成）や3-4-5-7（6で完成）も同じ。エースは一番大きなカードなので
+   A-2-3-4-5 はストレートにならない（2-3-4-5残しのSDアウトは6だけ）。
+   戻り値はストレートを完成させるランクの一覧（空ならSDなし）。 */
+function straightOutsFor(ks){
+  var outs = [];
+  for(var r=2;r<=14;r++){
+    if(ks.indexOf(r)>=0) continue;
+    var five = ks.concat([r]).sort(function(a,b){ return a-b; });
+    if(isStraight(five)) outs.push(r);
+  }
+  return outs;
+}
+/* SDの説明文。どのランクを引くとストレートになるかを具体的に示す。 */
+function sdNote(d1){
+  if(!d1 || !d1.sdOuts || !d1.sdOuts.length) return "";
+  var ks = d1.keep.map(function(c){ return c.r; }).sort(function(a,b){ return a-b; });
+  if(d1.sdOuts.length===1){
+    var five = ks.concat([d1.sdOuts[0]]).sort(function(a,b){ return a-b; });
+    return rankLabel(d1.sdOuts[0])+"を引くと"+five.map(rankLabel).join("-")+"のストレートが完成するストレートドロー（SD）があります";
+  }
+  return d1.sdOuts.map(rankLabel).join("・")+"のどちらを引いてもストレートが完成するストレートドロー（SD）があります";
+}
+/* SD失格の唯一の例外：2を含む6以下4枚（2-3-4-5／2-3-4-6／2-3-5-6／2-4-5-6）残し。
+   ストレートになるランクは1つだけで、7を引けば75〜76ロー、8を引けば85〜86ローになる
+   ナッツ級を引けるプレミアムドロー（ナッツドロー）として、最上位ドロー級に格付けする
+   （オープン全ポジション／vsオープン3ベット／vs3ベットはOOPコール・IP4ベット／vs4ベットコール）。
+   FD失格は従来どおり適用し、残し4枚が同スートならプレミアムドローの形でも失格。
+   上記以外のSD形は従来どおり失格。 */
+var PREMIUM_KEEP_KEYS = {"2,3,4,5":1, "2,3,4,6":1, "2,3,5,6":1, "2,4,5,6":1};
+function isPremiumKeepKs(ks){ return !!PREMIUM_KEEP_KEYS[ks.join(",")]; }
+function isPremiumDraw(d1){ return !!(d1 && d1.premiumKeep && !d1.fd); }
+function premiumDrawNote(d1){
+  var ks = d1.keep.map(function(c){ return c.r; }).sort(function(a,b){ return a-b; });
+  var sdOut = d1.sdOuts && d1.sdOuts.length ? d1.sdOuts[0] : null;
+  var seven = ks.concat([7]).sort(function(a,b){ return a-b; });
+  var eight = ks.concat([8]).sort(function(a,b){ return a-b; });
+  return ks.map(rankLabel).join("-")+"残しは"+(sdOut!==null ? rankLabel(sdOut)+"を引くとストレートになるSDがありますが、" : "SDがありますが、")
+    +"7を引けば"+lowName(seven[4], seven[3])+"、8を引けば"+lowName(eight[4], eight[3])
+    +"になるナッツ級を引けるため、SD失格の例外としてプレミアムドロー（ナッツドロー）扱いです";
+}
+/* 有効な1枚ドロー形かどうか。プレミアムドローだけSD（完成ストレートを崩す形を含む）を許容し、
+   FDと5枚フラッシュは従来どおり失格。 */
+function validDraw1Shape(d1, ev){
+  return !!(d1 && (!d1.straightRisk || isPremiumDraw(d1)) && !d1.fd
+    && (!ev || ((!ev.straightPat || isPremiumDraw(d1)) && !ev.flush)));
+}
+/* SDがある1枚引きは、弱いドローではなくドローとして失格。参加基準はどのスポットでも
+   「SD・FDなし」が基本条件なので、SDのある形を「ワンカード・ドロー」とも「○ローを狙う」とも呼ばない。
+   特に3-4-5-6残しは2・7のどちらを引いてもストレートになり、7ロー自体が作れない。
+   例外は上のプレミアムドローだけ（FDがある場合はSDではなくFDで失格として扱う）。 */
+function sdTrapD1(d1){ return !!(d1 && d1.straightRisk && d1.target<=11 && !d1.premiumKeep); }
+function sdDisqualifyNote(d1){
+  var ks = d1.keep.map(function(c){ return c.r; }).sort(function(a,b){ return a-b; });
+  var s = ks.map(rankLabel).join("-")+"の4枚は、"+sdNote(d1);
+  if(ks.join(",")==="3,4,5,6") s += "。そのため7ローは作れません";
+  return s+"。SDがある時点で1枚ドローとしては失格です";
+}
+/* FD（フラッシュドロー）もSDと同様に1枚ドロー失格。残す4枚が同スートだと、
+   同スートを引いたときにフラッシュが完成してしまうため、そのアウトは使えない。
+   判定基準はどのスポットでも「SD・FDなし」が条件で、FDのある形はドロー入口では
+   どの局面でも基準に一致しない（パット入口と2枚チェンジ入口は従来どおり）。 */
+function fdTrapD1(d1){ return !!(d1 && d1.fd && d1.target<=11); }
+function fdDisqualifyNote(d1){
+  var keep = d1.keep.slice().sort(function(a,b){ return a.r-b.r; });
+  var suit = keep[0].suit.s;
+  return keep.map(function(c){ return rankLabel(c.r)+suit; }).join("-")
+    +"の4枚は同スートで、フラッシュドロー（FD）になっています。同スート（"+suit+"）を引くとフラッシュが完成するため、そのアウトは使えません。FDがある時点で1枚ドローとしては失格です";
+}
+/* SD・FDの両方がある形（例：4♦-5♦-6♦-7♦残し）は、両方の失格理由を明記する。 */
+function trapDisqualifyNote(d1){
+  if(isPremiumDraw(d1)) return premiumDrawNote(d1);
+  if(d1 && d1.premiumKeep && d1.fd){
+    var ksP = d1.keep.map(function(c){ return c.r; }).sort(function(a,b){ return a-b; });
+    return ksP.map(rankLabel).join("-")+"残しは本来SD失格の例外になるプレミアムドローの形ですが、"+fdDisqualifyNote(d1);
+  }
+  var parts = [];
+  if(d1 && d1.straightRisk) parts.push(sdDisqualifyNote(d1));
+  if(d1 && d1.fd) parts.push(fdDisqualifyNote(d1));
+  return parts.join("。");
+}
+function evFdTrap(ev){
+  if(!ev) return null;
+  if(ev.fdTrap) return ev.fdTrap;
+  return fdTrapD1(ev.d1) ? ev.d1 : null;
+}
+/* 有効な1枚ドローが別にある場合、FDの残しに触れるのは、そちらのほうが天井が低く
+   「なぜその残しをしないのか」が判断にかかる場合だけ。有効な残しのほうが強い形では
+   FDの代替形は判断に影響しないため触れない。 */
+function relevantFdTrap(ev){
+  var f = evFdTrap(ev);
+  if(!f || !ev.d1 || f===ev.d1) return null;
+  return (f.target < ev.d1.target || f.score > ev.d1.score) ? f : null;
+}
+/* 代表形がSDのみでも、それより天井が低いFD形がある場合（例：4♠-5♠-6♠-7♠-8♥ は
+   代表形4-5-6-8がSD、4-5-6-7残しはSDでもFDでもある）はFDも併記する。 */
+function trapFactNote(ev){
+  var s = trapDisqualifyNote(ev.d1);
+  var rel = relevantFdTrap(ev);
+  if(rel) s += "。なお、"+trapDisqualifyNote(rel);
+  return s;
+}
+function evaluate(cards){
+  var ranks = cards.map(function(c){ return c.r; });
+  var flush = cards.every(function(c){ return c.suit.s===cards[0].suit.s; });
+  var sorted = ranks.slice().sort(function(a,b){ return a-b; });
+  var hasPair = (new Set(ranks)).size !== ranks.length;
+  var reasonsTrap = [];
+  if(flush) reasonsTrap.push("5枚同スート（フラッシュ）は2-7では大きなマイナス");
+  var straightPat = !hasPair && isStraight(sorted);
+  var patValid = !hasPair && !flush && !straightPat;
+  var patSecond = sorted[3];
+
+  var patScore = -1, patTop = null;
+  if(!hasPair && !flush){
+    if(straightPat){ patScore = 30; patTop = sorted[4]; reasonsTrap.push("ストレートが完成しており、パットとしては最弱クラス"); }
+    else{
+      patTop = sorted[4];
+      var base = {7:97,8:92,9:86,10:78,11:69,12:59,13:51,14:44}[patTop] || 40;
+      var smoothAdj = Math.max(-4, Math.min(4, (9 - sorted[3]) * 0.8));
+      patScore = Math.round(base + smoothAdj);
+    }
+  } else if(!hasPair && flush){ patScore = 26; patTop = sorted[4]; }
+
+  var d1Cands = [];
+  combos(cards,4).forEach(function(keep){
+    var kr = keep.map(function(c){ return c.r; });
+    if((new Set(kr)).size!==4) return;
+    var ks = kr.slice().sort(function(a,b){ return a-b; });
+    var kFlush = keep.every(function(c){ return c.suit.s===keep[0].suit.s; });
+    var target = Math.max(ks[3], 7);
+    var base = {7:94,8:88,9:80,10:72,11:63,12:55,13:48,14:42}[target] || 40;
+    var score = base;
+    var consec = 0; for(var i=1;i<4;i++) if(ks[i]-ks[i-1]===1) consec++;
+    /* SDは「4枚連続」だけではない。8-7-5-4（6でストレート）のような
+       ガットショット形も、引く1枚でストレートが完成する以上SDありとして扱う。 */
+    var sdOuts = straightOutsFor(ks);
+    var straightRisk = sdOuts.length>0;
+    if(sdOuts.length>=2) score -= 13;      /* 両側（2ランク）でストレート完成 */
+    else if(sdOuts.length===1) score -= 9; /* ガットショット／片側（1ランク）でストレート完成 */
+    else if(consec===2 && ks[0]>=3) score -= 5;
+    if(ks[0]>=5) score -= 7; else if(ks[0]===4) score -= 3;
+    if(kFlush) score -= 8;
+    /* ペアは減点ではない。外す1枚が残す4枚のどれかと重なる場合、そのカードは
+       ブロッカーになる：自分がそのランクを2枚押さえる分、相手がそのランクを持つ
+       組み合わせが減り、引くときにそのランクでペアになる悪いアウトも1枚減る。
+       例：8-7-3-2-2 は同じ残しでQ・K・Aを外す形よりわずかに強い。
+       天井がQロー以上のトラッシュではブロッカーがあっても結論は変わらないため加点しない。 */
+    var discCard = cards.filter(function(c){ return keep.indexOf(c)<0; })[0];
+    var blockerRank = (discCard && ks.indexOf(discCard.r)>=0) ? discCard.r : null;
+    if(blockerRank!==null && target<=11) score += blockerRank<=7 ? 2 : (blockerRank<=9 ? 1 : 0);
+    score = Math.round(score);
+    var premiumKeep = isPremiumKeepKs(ks);
+    /* プレミアムドローは罠形スコアにせず、最上位ドロー級（95〜96点）にそろえる。
+       同スート（FD）の場合は例外にならないため、従来の失格スコアのままにする。 */
+    if(premiumKeep && !kFlush) score = Math.min(96, Math.max(score, (ks.join(",")==="2,3,4,5" ? 96 : 95) + (blockerRank!==null ? 1 : 0)));
+    d1Cands.push({score:score, keep:keep, target:target, straightRisk:straightRisk, sdOuts:sdOuts, blockerRank:blockerRank, fd:kFlush, premiumKeep:premiumKeep});
+  });
+
+  /* 1枚ドローの代表形（bestD1）の選び方。有効な形（SD・FDなし、天井Jロー以下）が
+     あれば、FD／SDの残しのほうが天井が低くても、実際に残すのは有効な形なのでそちらを
+     代表にする（例：2♦-3♦-7♦-8♦-9♣ は8を残す形がFDで失格だが、9♣を残す97ドローは有効）。
+     有効な形がなければ、失格理由を説明できるようSD／FDの罠形を代表にする。
+     FDの罠形は fdTrap として別にも保持し、有効な形で参加・フォールドする場合でも
+     「FDの残しは失格」であることを解説に明記できるようにする。 */
+  function bestOfD1(list){
+    var b = null;
+    list.forEach(function(c){ if(!b || c.score>b.score) b = c; });
+    return b;
+  }
+  var bestD1Overall = bestOfD1(d1Cands);
+  var bestValidD1 = bestOfD1(d1Cands.filter(function(c){ return (!c.straightRisk || isPremiumDraw(c)) && !c.fd; }));
+  var fdTrap = bestOfD1(d1Cands.filter(function(c){ return c.fd && c.target<=11; }));
+  var trapD1 = bestOfD1(d1Cands.filter(function(c){ return ((c.straightRisk && !isPremiumDraw(c)) || c.fd) && c.target<=11; }));
+  var bestD1 = (bestValidD1 && bestValidD1.target<=11) ? bestValidD1 : (trapD1 || bestD1Overall);
+
+  if(straightPat && bestD1 && !isPremiumDraw(bestD1)){
+    // 完成したストレートを崩すドローは、抜けたランクを引くとストレートが再完成する。
+    // パットとしては最弱クラスであり、「SD・FDなし」のクリーンなドローとしては扱わない。
+    // 例外は2-3-4-5-6を崩す2-3-4-5残しのプレミアムドローだけ。
+    if(!bestD1.straightRisk) bestD1.score = Math.max(30, bestD1.score - 13);
+    bestD1.straightRisk = true;
+    bestD1.fromStraight = true;
+  }
+
+  var bestD2 = null, d2ByKs = {};
+  combos(cards,3).forEach(function(keep){
+    var kr = keep.map(function(c){ return c.r; });
+    if((new Set(kr)).size!==3) return;
+    var ks = kr.slice().sort(function(a,b){ return a-b; });
+    var target = Math.max(ks[2], 7);
+    var base = {7:71,8:65,9:58,10:51,11:45}[target] || 38;
+    var score = base;
+    if(ks[0]>=4) score -= 8;
+    if(ks.join(",")==="2,3,7"||ks.join(",")==="2,3,4"||ks.join(",")==="2,4,7"||ks.join(",")==="2,3,5") score += 3;
+    var consec=0; for(var i=1;i<3;i++) if(ks[i]-ks[i-1]===1) consec++;
+    if(consec===2 && ks[0]>=3) score -= 5;
+    /* 2枚チェンジでも、外すカードが残す3枚と重なればブロッカーとしてわずかにプラス
+       （例：8-3-2-2-K は 8-3-2-K-K より上）。天井8ロー以下の形だけに加点する。 */
+    if(target<=8){
+      var blockers2 = cards.filter(function(c){ return keep.indexOf(c)<0 && ks.indexOf(c.r)>=0 && c.r<=9; }).length;
+      score += Math.min(2, blockers2);
+    }
+    score = Math.round(score);
+    var cand2 = {score:score, keep:keep, target:target, ks:ks};
+    if(!bestD2 || score>bestD2.score) bestD2 = cand2;
+    var ksKey = ks.join(",");
+    if(!d2ByKs[ksKey] || score>d2ByKs[ksKey].score) d2ByKs[ksKey] = cand2;
+  });
+
+  /* 「8以下3枚」の2枚チェンジ候補は、スコア最大の bestD2 とは別に圏内判定専用で拾う。
+     bestD2 は 4-5-7 のような圏外の残しを選ぶことがあり、そのままだと 6-5-4 残しが評価に一切出てこない。
+     形は2段に分ける：バラけた低い3枚（smooth）が本線で、3枚連続の3連形（run）は
+     引く2枚の一部がストレートになってアウツが削れるため一段弱い。 */
+  var d2q = null;
+  combos(cards,3).forEach(function(keep){
+    var kr = keep.map(function(c){ return c.r; });
+    if((new Set(kr)).size!==3) return;
+    var ks = kr.slice().sort(function(a,b){ return a-b; });
+    if(ks[2]>8) return;
+    var isRun = (ks[1]-ks[0]===1 && ks[2]-ks[1]===1);
+    var tier = isRun ? "run" : (ks[0]<=3 ? "smooth" : null);
+    if(!tier) return;
+    var cand = {tier:tier, ks:ks};
+    if(!d2q){ d2q = cand; return; }
+    var tr = function(t){ return t==="smooth" ? 0 : 1; };
+    if(tr(cand.tier)!==tr(d2q.tier)){ if(tr(cand.tier)<tr(d2q.tier)) d2q = cand; return; }
+    if(cand.ks[2]!==d2q.ks[2]){ if(cand.ks[2]<d2q.ks[2]) d2q = cand; return; }
+    if(cand.ks[0]+cand.ks[1] < d2q.ks[0]+d2q.ks[1]) d2q = cand;
+  });
+
+  /* 「パット／ドロー」と呼ぶのは成立する形だけに限る。Q・K・Aローは完成しても
+     勝てる形ではなく狙う対象にならないため、パットはJロー以下、1枚ドローは
+     天井Jロー以下だけを候補にする。SDがある1枚引きも候補に入れない。参加基準は
+     どのスポットでも「SD・FDなし」が条件で、SDのある形はドローとして失格だからである
+     （例：Q-6-5-4-3 の3-4-5-6残しは2・7どちらでもストレートで、7ローは作れない。
+     これを「ワンカード・ドロー／7ロー狙い」と表示すると参加できる手に見えてしまう）。
+     5枚フラッシュ・完成ストレートも同じく、パット／1枚ドローの候補にはしない。
+     パット（例：4-5-6-7-J）や2枚チェンジ（例：BTNオープンの3-4-6残し）で参加できる
+     手は、そちらの形として評価する。どちらも無いSDの手は参加圏外として扱う。
+     2枚チェンジも「8以下3枚が残せる」だけでは足りない。参加形になるのは
+     バラけた低い3枚（smooth）と、トップ7以下の低い3連（run、BB対SBのコールだけ圏内）だけで、
+     トップ8の3連（8-7-6）や4以上から始まる形（7-5-4、8-5-4）はどの局面でも圏外のため、
+     「ツーカード・ドロー」とは呼ばない。候補の残しは圏内判定に使う d2q の3枚にそろえる。
+     どれも無いハンドは「弱いハンド」で、残すカードの強調もしない。
+     （例：A-K-Q-9-8 は一番マシな1枚引きでも天井Kロー止まりで、Kロー狙いのドローではない） */
+  var qualifiedD2 = (d2q && (d2q.tier==="smooth" || d2q.ks[2]<=7)) ? d2ByKs[d2q.ks.join(",")] : null;
+  /* 二重入口：完成形にはパット入口とドロー入口の両方がある。
+     Tロー以下の完成形は原則崩さない。2-4-5-7-9 は完成形のクラスが97ローであり、
+     9を切って7ローを狙う1枚ドローではない（ドロー形のスコア94点が完成形88点を
+     上回っても候補に入れない）。98ローやTローも同じく、パット基準に届かなければ
+     フォールドで、ドロー基準では救済されない。例外はvs3ベットの判定側だけにあり、
+     3ベットを受けたT8ロー級（例：T-8-7-3-2）はTを切る87ドロー（SD・FDなし）
+     としてOOPならコール、IPなら4ベットする（decideVs3Bet）。98ロー級は
+     「9ロー以下」のパットに含まれ、3ベットに対してはパットとして4ベットする。
+     vs4ベットではT8ローの例外は適用せずパット基準で判定し、形だけを見る
+     evaluate の plan はパットのままにする。
+     一方Jローは弱い完成形で、パット基準に届く局面ではパットとして、届かない局面でも
+     ドロー基準に一致すればドローとして参加できる。例：J-8-7-3-2 はパット3ベット圏
+     （Tロー以下）に届かないが、Jを切る87ドローとして3ベット圏に入る。2-5-7-T-J は
+     パットJTローとしては圏外だが、2-5-7残しの8以下3枚（2枚チェンジ）として
+     BB対COオープンのコール圏に入る。どちらにも届かなければフォールド。
+     どちらの入口で参加するかは局面ごとに判定側が決め（パット入口を優先）、
+     評価表示も判定が使った入口に合わせる（displayEval / entryForm）。 */
+  var isPatHand = !!(patValid && patTop!==null && patTop<=11);
+  var isStrongPat = !!(patValid && patTop!==null && patTop<=10);
+  var candidates = [], rawBest = 18;
+  if(patScore>=0 && patTop!==null && patTop<=13){ rawBest = Math.max(rawBest, patScore); if(isPatHand) candidates.push({type:"pat", score:patScore, keep:cards.slice()}); }
+  if(bestD1Overall) rawBest = Math.max(rawBest, bestD1Overall.score);
+  if(bestD1){ if(!isStrongPat && bestD1.target<=11 && (!bestD1.straightRisk || isPremiumDraw(bestD1)) && !bestD1.fd && !flush) candidates.push({type:"draw1", score:bestD1.score, keep:bestD1.keep, target:bestD1.target, sr:bestD1.straightRisk}); }
+  if(bestD2) rawBest = Math.max(rawBest, bestD2.score);
+  if(qualifiedD2 && !isStrongPat) candidates.push({type:"draw2", score:qualifiedD2.score, keep:qualifiedD2.keep, target:qualifiedD2.target});
+  candidates.sort(function(a,b){ return b.score-a.score; });
+  var best = candidates[0] || {type:"trash", score:Math.min(rawBest, 44)};
+  var plan = best.type, score = best.score, keepCards = best.keep||null, target = best.target||null;
+
+  var typeLabel, desc;
+  if(plan==="pat"){ typeLabel = "パットハンド（ドロー不要）"; desc = "完成した"+lowName(patTop, patSecond)+"です。ドローせず立てるハンドで、上位カードを切って引くドローとしては評価しません。"; }
+  else if(plan==="draw1"){
+    typeLabel = isPremiumDraw(bestD1) ? "プレミアム・ワンカード・ドロー（ナッツドロー）" : "ワンカード・ドロー";
+    desc = (isPremiumDraw(bestD1) ? premiumDrawNote(bestD1)+"。" : "")
+      + "4枚を残して1枚引き、"+lowName(target)+"を狙います。残す4枚："+bestD1.keep.slice().sort(function(a,b){return a.r-b.r;}).map(function(c){return rankLabel(c.r);}).join("-")+"。";
+    var relFd1 = (fdTrap && fdTrap!==bestD1 && (fdTrap.target<bestD1.target || fdTrap.score>bestD1.score)) ? fdTrap : null;
+    if(relFd1) desc += " なお、"+trapDisqualifyNote(relFd1)+"。その形では参加できません。";
+  }
+  else if(plan==="draw2"){
+    typeLabel = "ツーカード・ドロー";
+    desc = "3枚を残して2枚引き、"+lowName(target)+"を狙います。完成には2枚とも良いカードが必要です。";
+    if(fdTrap) desc += " なお、"+trapDisqualifyNote(fdTrap)+"。参加根拠はこの2枚チェンジ形です。";
+  }
+  else if(trapD1){
+    /* SD／FDの罠が一番マシな1枚引きの形で、パットでも2枚チェンジでも参加できない手。
+       評価の中心はSD／FDで失格であること。「弱いドロー」ではなく参加圏外として扱う。
+       5枚フラッシュ（例：4♦-5♦-6♦-7♦-A♦）は、完成フラッシュであることと、
+       4-5-6-7残しの1枚引きがSDでもFDでもあることの両方を明記する。 */
+    typeLabel = "参加圏外のハンド";
+    desc = trapDisqualifyNote(trapD1)
+      + ((fdTrap && fdTrap!==trapD1 && (fdTrap.target<trapD1.target || fdTrap.score>trapD1.score)) ? "。なお、"+trapDisqualifyNote(fdTrap) : "")
+      + "。"
+      + (flush ? "5枚とも同じスート（フラッシュ）で、完成形としても使えません。" : "")
+      + "完成形として立てるパットも、参加形の2枚チェンジもないため、この手は参加圏外です。";
+    if(bestD2 && bestD2.target<=8 && !qualifiedD2)
+      desc += "8以下3枚（"+bestD2.ks.map(rankLabel).join("-")+"）の形はありますが、バラけた低い3枚（例：8-3-2）でもトップ7以下の低い3連でもないため、2枚チェンジの参加形にはなりません。";
+  }
+  else if(flush){
+    typeLabel = "参加圏外のハンド";
+    desc = "5枚とも同じスート（フラッシュ）で、完成形としても1枚引きの形としても使えません。1枚引きの残しはどの4枚も同スートのFDになり、参加形の2枚チェンジもないため、この手は参加圏外です。";
+  }
+  else {
+    typeLabel = "弱いハンド";
+    desc = "完成形のクラスがJロー以下でもなく、1枚ドローとして成立する形（天井Jロー以下）もありません。";
+    if(bestD2 && bestD2.target<=8 && !qualifiedD2)
+      desc += "8以下3枚（"+bestD2.ks.map(rankLabel).join("-")+"）の形はありますが、バラけた低い3枚（例：8-3-2）でもトップ7以下の低い3連でもないため、2枚チェンジの参加形にはなりません。";
+    if(bestD1 && bestD1.target>=12) desc += "一番マシな1枚引きでも天井は"+rankLabel(bestD1.target)+"ロー止まりで、ドローとして成立しません。";
+  }
+  /* ペアの扱いは一律の減点ではない。場合分けは3つだけ：
+     ①プレイハンドで外し札が残しと重なる＝ブロッカーでプラス。
+     ②トラッシュ＝ペアの有無は結論に影響しない（弱いのは残せる形自体）。
+     ③重なりが多く異なるランクが足りない＝残せる形自体が作れないことが弱さの理由。 */
+  var distinctCount = (new Set(ranks)).size;
+  var keepRanks = keepCards ? keepCards.map(function(c){ return c.r; }) : [];
+  var blockerRanks = [];
+  if(keepCards) cards.forEach(function(c){
+    if(keepCards.indexOf(c)<0 && keepRanks.indexOf(c.r)>=0 && blockerRanks.indexOf(c.r)<0) blockerRanks.push(c.r);
+  });
+  var pairNote = "", pairFact = "", pairChip = "";
+  if(hasPair){
+    if((plan==="draw1" || plan==="draw2") && blockerRanks.length){
+      var bStr = blockerRanks.map(rankLabel).join("・");
+      pairChip = "ペア＝ブロッカー（"+bStr+"）";
+      pairFact = "ペアは減点ではなくブロッカーです（外す"+bStr+"が残すカードと重なり、相手が"+bStr+"を持つ組み合わせと、引くときにペアになる悪いアウトが減ります）";
+      pairNote = "外す"+bStr+"は残すカードと重なるペアで、ブロッカーになります。自分が"+bStr+"を押さえる分だけ相手が"+bStr+"を持つ組み合わせが減り、引くときに"+bStr+"でペアになる悪いアウトも減ります。"+(Math.max.apply(null, blockerRanks)<=9
+        ? "ペア自体は減点ではなく、同じ残しで大きなカードを外す形よりわずかにプラスです。"
+        : "大きな上乗せではありませんが、ペア自体を大きく減点する理由にはなりません。");
+    } else if(plan==="draw2"){
+      pairChip = "ペアあり（外し札）";
+      pairFact = "外す側のペアは残す3枚と重ならないためブロッカーの上乗せはありませんが、減点理由にもなりません。評価は残す3枚の形で決まります";
+      pairNote = pairFact+"。";
+    } else if(distinctCount<=3){
+      pairChip = "異なるランク"+distinctCount+"枚";
+      pairFact = "ペア自体が一律に減点なのではなく、重なったランクが多く異なるランクが"+distinctCount+"枚しかないため、1枚引きの形が作れません";
+      pairNote = pairFact+"。弱さの理由はそこです。";
+    } else {
+      pairChip = "ペアあり（結論に影響なし）";
+      pairFact = "ペアの有無は結論に影響しません。プレイハンドなら外す側のペアはブロッカーになりますが、この手は形自体が基準に届かないためです";
+      pairNote = "ペアがあること自体は減点理由ではなく、この手は形自体が基準に届かないため、ペアの有無で結論は変わりません。";
+    }
+    desc += " "+pairNote;
+  }
+  if(straightPat && plan!=="trash" && !isPremiumDraw(bestD1)) desc += " 5枚ではストレートが完成しているためパットとしては使えず、崩して引く形でも、抜けたランクを引くとストレートが再完成するリスクがあります。";
+
+  return {score:score, plan:plan, typeLabel:typeLabel, desc:desc, target:target, patTop:patTop, patSecond:patSecond,
+          patValid:patValid, isPatHand:isPatHand, patScore:patScore, straightPat:straightPat,
+          keep:keepCards, d1:bestD1, fdTrap:fdTrap, d2:bestD2, d2q:d2q, qualifiedD2:qualifiedD2, hasPair:hasPair, flush:flush, trap:reasonsTrap,
+          distinctCount:distinctCount, blockerRanks:blockerRanks, pairFact:pairFact, pairChip:pairChip};
+}
+
+/* 完成形の区分。旧形式の成績ファイルから復元した履歴のように内部情報を持たない
+   評価でも、patValid とトップから判定できるようにする。
+   isMadeHand＝Jロー以下の完成形。isStrongPat＝Tロー以下で、崩して引くドローとしては
+   扱わない。isWeakMade＝Jローで、パット基準に届かなければドロー入口も使える。 */
+function isMadeHand(ev){ return !!(ev && (ev.isPatHand || (ev.patValid && ev.patTop!==null && ev.patTop!==undefined && ev.patTop<=11))); }
+function isPatHand(ev){ return isMadeHand(ev); }
+function isStrongPat(ev){ return !!(ev && ev.patValid && ev.patTop!==null && ev.patTop!==undefined && ev.patTop<=10); }
+function isWeakMade(ev){ return !!(ev && ev.patValid && ev.patTop===11); }
+/* T8ロー級（完成形トップT・2番目8）の、Tを切る1枚ドロー形。
+   原則「Tロー以下は崩さない」の例外はvs3ベットだけにあり、T8ローは
+   87ドロー級（SD・FDなし）としてOOPならコール、IPなら4ベットする。
+   vs4ベット、オープン／vsオープンでは例外を適用しない（vs4ベットはパット基準で
+   フォールド、オープン／vsオープンではパット入口で参加する）。
+   98ロー級は例外ではなく「9ロー以下」のパットに含まれ、vs3ベットでは
+   パットとして4ベットする。
+   SD／FDがある形（例：T-8-7-5-4の8-7-5-4残し、残し4枚同スート）はドロー失格で
+   例外には入らずフォールドのまま。 */
+function t8PatDrawInfo(hand, ev){
+  if(!hand || !ev || !ev.patValid || ev.patTop!==10 || ev.patSecond!==8) return null;
+  var keep = hand.filter(function(c){ return c.r!==10; });
+  if(keep.length!==4) return null;
+  var ks = keep.map(function(c){ return c.r; }).sort(function(a,b){ return a-b; });
+  var sdOuts = straightOutsFor(ks);
+  var fd = keep.every(function(c){ return c.suit.s===keep[0].suit.s; });
+  var clean = sdOuts.length===0 && !fd;
+  return {topRank:10, keep:keep, ks:ks, sdOuts:sdOuts, fd:fd, clean:clean,
+          trapNote: clean ? "" : trapDisqualifyNote({keep:keep, sdOuts:sdOuts, straightRisk:sdOuts.length>0, fd:fd, target:8})};
+}
+function vs3betT8DrawInfo(heroPos, vilPos, ev, hand){
+  if(!vilPos) return null;
+  var t8 = t8PatDrawInfo(hand, ev);
+  return (t8 && t8.clean) ? {info:t8, action:isIP(heroPos, vilPos) ? "4bet" : "call"} : null;
+}
+function curVs3betT8DrawInfo(cur){
+  return (cur && cur.mode==="vs3bet") ? vs3betT8DrawInfo(cur.heroPos, cur.vilPos, cur.ev, cur.hand) : null;
+}
+/* 判定が実際に使った入口（パット／1枚ドロー／2枚チェンジ）で評価表示を作る。
+   evaluate の plan は形だけの最善であり、局面の入口とは限らない（例：MPオープンの
+   J-8-7-3-2 はパット入口でレイズ、BB対COでは87ドロー入口で3ベット）。
+   表示の見出し・残しカード・狙い・スコアは、判定の入口にそろえる。 */
+function entryForm(cur, entry){
+  var ev = cur.ev;
+  if(!ev) return null;
+  if(entry==="pat" && ev.patValid){
+    return {plan:"pat", typeLabel:"パットハンド（ドロー不要）",
+      desc:"完成した"+lowName(ev.patTop, ev.patSecond)+"です。"+(isWeakMade(ev)
+        ? "この局面のパット基準に入るため、崩して引くドローではなく完成形として扱います。"
+        : "ドローせず立てるハンドで、上位カードを切って引くドローとしては評価しません。"),
+      score:(typeof ev.patScore==="number" && ev.patScore>=0) ? ev.patScore : ev.score,
+      keep:cur.hand.slice(), target:null, pairChip:"", hasPair:ev.hasPair};
+  }
+  if(entry==="draw1" && ev.d1){
+    var ts = drawTS(ev.d1);
+    var disc1 = discardRanks(cur.hand, ev.d1.keep);
+    var blockers = disc1.filter(function(r){ return ts.ks.indexOf(r)>=0; });
+    var t8DrawForm = curVs3betT8DrawInfo(cur);
+    var pre = isPremiumDraw(ev.d1)
+      ? premiumDrawNote(ev.d1)+"。"+(isStrongPat(ev)
+          ? "完成形は"+lowName(ev.patTop, ev.patSecond)+"ですが、パット入口ではこの局面の基準に届かないため、例外として崩して引く形で判定します。"
+          : isWeakMade(ev)
+            ? "完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、この局面のパット基準には届きませんが、ドロー入口で参加圏です。"
+            : "")
+      : isWeakMade(ev)
+      ? "完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、この局面のパット基準には届きませんが、"+disc1.map(rankLabel).join("・")+"を切る"+lowName(ts.top, ts.second)+"ドロー（SD・FDなし）として参加圏です。"
+      : (t8DrawForm
+        ? "完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、パットの4ベット圏（9ロー以下）には届きませんが、3ベットを受けた局面では例外として、Tを切る"+lowName(ts.top, ts.second)+"ドロー（SD・FDなし）として"+(t8DrawForm.action==="4bet" ? "IPのため4ベット圏" : "OOPのためコール圏")+"です。"
+        : "");
+    var relFd = relevantFdTrap(ev);
+    return {plan:"draw1", typeLabel:isPremiumDraw(ev.d1) ? "プレミアム・ワンカード・ドロー（ナッツドロー）" : "ワンカード・ドロー",
+      desc:pre+"4枚を残して1枚引き、"+lowName(ev.d1.target)+"を狙います。残す4枚："+ts.ks.map(rankLabel).join("-")+"。"
+        + (relFd ? " なお、"+trapDisqualifyNote(relFd)+"。その形では参加できません。" : ""),
+      score:ev.d1.score, keep:ev.d1.keep, target:ev.d1.target,
+      pairChip:blockers.length ? "ペア＝ブロッカー（"+blockers.map(rankLabel).join("・")+"）" : "",
+      hasPair:ev.hasPair};
+  }
+  if(entry==="draw2" && ev.qualifiedD2){
+    var q = ev.qualifiedD2, ksStr = q.ks.map(rankLabel).join("-");
+    var disc2 = discardRanks(cur.hand, q.keep);
+    var blockers2 = disc2.filter(function(r){ return q.ks.indexOf(r)>=0; });
+    var pre2 = isWeakMade(ev)
+      ? "完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、この局面のパット基準には届きませんが、"+ksStr+"残しの8以下3枚（2枚チェンジ）として参加圏です。"
+      : "";
+    var fdT2 = evFdTrap(ev);
+    return {plan:"draw2", typeLabel:"ツーカード・ドロー",
+      desc:pre2+"3枚を残して2枚引き、"+lowName(q.target)+"を狙います。残す3枚："+ksStr+"（8以下3枚）。完成には2枚とも良いカードが必要です。"
+        + (fdT2 ? " なお、"+trapDisqualifyNote(fdT2)+"。参加根拠はこの2枚チェンジ形です。" : ""),
+      score:q.score, keep:q.keep, target:q.target,
+      pairChip:blockers2.length ? "ペア＝ブロッカー（"+blockers2.map(rankLabel).join("・")+"）" : (ev.hasPair ? "ペアあり（外し札）" : ""),
+      hasPair:ev.hasPair};
+  }
+  return null;
+}
+
+/* ============ range helpers ============ */
+function stackClass(bb){ return bb<40 ? "shallow" : (bb<=80 ? "mid" : "deep"); }
+function stackLabel(bb){ return bb<40 ? "浅い" : (bb<=80 ? "標準" : "深い"); }
+function atMost(top, second, limTop, limSecond){ return top<limTop || (top===limTop && second<=limSecond); }
+function patAtMost(ev, limTop, limSecond){ return ev.patValid && atMost(ev.patTop, ev.patSecond, limTop, limSecond); }
+/* 「9ロー以下」のように2枚目を指定しない表記は、トップカードだけの上限で
+   97ロー・98ローパットを含む。「96ロー以下」「97ロー以下」「T8ロー以下」
+   「J9ロー以下」のように2枚目まで指定された表記は patAtMost で厳密に扱う。 */
+function patTopAtMost(ev, limTop){ return !!(ev.patValid && ev.patTop<=limTop); }
+function drawTS(d){
+  if(!d) return null;
+  var ks = d.keep.map(function(c){ return c.r; }).sort(function(a,b){ return a-b; });
+  return {top:ks[ks.length-1], second:ks[ks.length-2], ks:ks};
+}
+function drawAtMost(d, limTop, limSecond){
+  var ts = drawTS(d); if(!ts) return false;
+  return atMost(ts.top, ts.second, limTop, limSecond);
+}
+function discardRanks(hand, keep){
+  return hand.filter(function(c){ return keep.indexOf(c)<0; }).map(function(c){ return c.r; });
+}
+/* 「8以下3枚」の段差判定。ev.d2q は evaluate が圏内候補から選んだ代表の3枚残し。
+   smooth＝バラけた低い3枚（2・3を含む）が本線。run＝3枚連続の3連形で、
+   引く2枚の一部がストレートになってアウツが削れるため一段弱い。
+   4以上から始まるバラけた3枚（例：4-5-7）はどちらにも入らず、圏外のまま。 */
+function draw2Smooth(ev){ return !!(ev.d2q && ev.d2q.tier==="smooth"); }
+function draw2Run(ev){ return !!(ev.d2q && ev.d2q.tier==="run"); }
+function draw2RunNote(ev){
+  return "3枚連続の3連形（"+ev.d2q.ks.map(rankLabel).join("-")+"）で、引く2枚の一部がストレートになってアウツが削れるため、バラけた8以下3枚（例：8-3-2）より一段弱い形です";
+}
+/* 2枚チェンジ（8以下3枚）が参加圏に入るスポットは限られる：
+   オープンならBTN/SB、オープンへのコールならBB対CO/BTN/SBだけ。
+   それ以外のスポットで「残せる3枚がある」とだけ書くと、参加できる形のように読めてしまうため、
+   解説では必ず「このスポットでは圏外」とセットで扱う。 */
+function draw2InRangeSpot(mode, heroPos, vilPos){
+  if(mode==="open") return heroPos==="BTN" || heroPos==="SB";
+  if(mode==="vsopen") return heroPos==="BB" && (vilPos==="CO" || vilPos==="BTN" || vilPos==="SB");
+  return false;
+}
+/* ハンド評価の表示は局面込みで決める。一般原則として、判定がフォールドの手には
+   形の種類（パット／1枚ドロー／2枚チェンジ／SD・FDの有無）を問わず、ドロープランとしての
+   評価表示を一切出さない。evaluate は形だけを見るため、T8ロー級の形（MPオープンでは
+   基準「96ロードロー以下」を満たさずフォールド）や8以下3枚の形（UTGオープンでは圏外）でも
+   「ワンカード・ドロー」「ツーカード・ドロー」と名付けてしまう。そのまま出すと
+   「4枚を残して1枚引き、Tローを狙います」のようなプラン提示になり、参加できる手に
+   読めて判定と矛盾する。フォールド局面では見出しを「参加圏外のハンド」（形自体が弱い手は
+   「弱いハンド」）に切り替え、残しカードの金枠強調・狙いチップ・ペアのチップを消し、
+   形のクラスは基準との比較としてだけ触れる（例：「1枚引きの形のクラスはT8ロー級ですが、
+   MPの基準を満たしません」）。表示スコアも同じ考え方で、圏外の手に形だけのドロースコア
+   （例：T8ロー級の72点）をそのまま付けない。参加圏外の表示は弱いハンドと同じ44点以下に
+   抑え、元の形の良さは38〜44点の幅に圧縮して順序だけ残す。SDやフラッシュで失格している
+   手は、ドロー形の点数を引き継がず40点以下にする。これは表示専用の換算で、判定レンジにも
+   出題生成に使う内部スコアにも影響しない。実際に参加する局面では従来どおり、ドローとして
+   残し方・狙いまで表示する。 */
+function outOfRangeDisplayScore(rawScore, disqualified){
+  var s = Number(rawScore) || 0;
+  if(s>44) s = 38 + Math.round((Math.min(s,76)-45)/(76-45)*6);
+  if(disqualified) s = Math.min(s, 40);
+  return s;
+}
+function displayEval(cur, includePair){
+  var ev = cur.ev;
+  if(!ev) return ev;
+  var isFold = !!(cur.decision && cur.decision.primary==="fold");
+  if(!isFold){
+    /* 参加する局面の評価は、判定が使った入口（パット／1枚ドロー／2枚チェンジ）に
+       そろえる。Jローの完成形でも、ドロー入口で参加する局面ではドローとして表示し、
+       パット入口で参加する局面ではパットとして表示する。 */
+    var form = entryForm(cur, cur.decision && cur.decision.entry);
+    if(form) return form;
+    /* 形自体が参加圏外（SD・フラッシュの罠）や弱いハンドでも、表示スコアは
+       圏外と分かる水準にそろえる。旧形式の成績ファイルから読み込んだ履歴のように
+       内部情報がなく高いスコアだけが残っている場合も、ここで抑える。 */
+    if(ev.typeLabel==="参加圏外のハンド" || ev.typeLabel==="弱いハンド"){
+      var capped = Object.assign({}, ev);
+      capped.score = outOfRangeDisplayScore(ev.score, sdTrapD1(ev.d1) || fdTrapD1(ev.d1) || ev.flush);
+      capped.keep = null; capped.target = null;
+      return capped;
+    }
+    return ev;
+  }
+  /* 完成形（Jロー以下）も例外ではない。判定がフォールドなら、参加できる
+     パットハンドのように表示せず、他の形と同じく「参加圏外のハンド」・
+     圏外水準のスコア・強調なしにする。完成形のクラスは基準との比較としてだけ示す。
+     「パットハンド（ドロー不要）」と表示するのは、実際に参加・継続する局面だけ。 */
+  var desc;
+  if(isMadeHand(ev)){
+    var patCls = lowName(ev.patTop, ev.patSecond);
+    if(isWeakMade(ev)){
+      /* Jローはドロー入口も判定したうえで、どちらにも届かない場合だけフォールドになる */
+      if(cur.mode==="open"){
+        var openPatCritW = {UTG:"Tロー以下", MP:"Tロー以下＋J8弱形", HJ:"Tロー以下＋J8弱形", CO:"J9ロー以下", BTN:"J9ロー以下", SB:"J9ロー以下"}[cur.heroPos];
+        desc = "完成形のクラスは"+patCls+"で、"+cur.heroPos+"のパット基準（"+openPatCritW+"）を満たさず、崩して引くドロー形もこのポジションの基準に届きません。パット入口・ドロー入口のどちらにも入らないため、この局面では参加圏外で、フォールドが基準です。";
+      } else if(cur.mode==="vsopen"){
+        desc = "完成形のクラスは"+patCls+"で、この組み合わせ（"+cur.vilPos+"のオープンに"+cur.heroPos+"）のパット3ベット圏に届かず、崩して引くドロー形も3ベット／コール圏に届きません。パット入口・ドロー入口のどちらにも入らないため、この局面では参加圏外で、フォールドが基準です。";
+      } else if(cur.mode==="vs3bet"){
+        desc = "完成形のクラスは"+patCls+"で、パットの4ベット圏（9ロー以下）に届かず、崩して引くドロー形も3ベットに対して継続できる基準に届きません。パット入口・ドロー入口のどちらにも入らないため、この局面では参加圏外で、フォールドが基準です。";
+      } else {
+        desc = "完成形のクラスは"+patCls+"で、4ベット（ほぼオールイン）へのパットのコール基準にも、崩して引くドロー形のコール基準（SD・FDがない86ロードロー以下）にも届きません。パット入口・ドロー入口のどちらにも入らないため、この局面では参加圏外で、フォールドが基準です。";
+      }
+    } else if(cur.mode==="open"){
+      var openPatCrit = {UTG:"Tロー以下", MP:"Tロー以下＋J8弱形", HJ:"Tロー以下＋J8弱形", CO:"J9ロー以下", BTN:"J9ロー以下", SB:"J9ロー以下"}[cur.heroPos];
+      desc = "完成形のクラスは"+patCls+"ですが、"+cur.heroPos+"のパット基準（"+openPatCrit+"）を満たしません。Tロー以下の完成形は崩して引くドローとしては扱わないため、ドロー基準では救済されません。この局面では参加圏外で、フォールドが基準です。";
+    } else if(cur.mode==="vsopen"){
+      desc = "完成形のクラスは"+patCls+"ですが、この組み合わせ（"+cur.vilPos+"のオープンに"+cur.heroPos+"）のパット3ベット圏に入らず、完成形をコールで立てる選択も表にありません。Tロー以下の完成形は崩して引くドローとしては扱わないため、ドロー基準では救済されません。この局面では参加圏外で、フォールドが基準です。";
+    } else if(cur.mode==="vs3bet"){
+      var t8InfoD = t8PatDrawInfo(cur.hand, ev);
+      if(t8InfoD && !t8InfoD.clean){
+        desc = "完成形のクラスは"+patCls+"ですが、パットの4ベット圏（9ロー以下）に届きません。3ベットを受けたT8ローはTを切る8ドロー（SD・FDなし）で"+(cur.vilPos && isIP(cur.heroPos, cur.vilPos) ? "4ベット" : "コール")+"できる例外がありますが、"+t8InfoD.trapNote+"。そのため例外には入りません。この局面では参加圏外で、フォールドが基準です。";
+      } else {
+        desc = "完成形のクラスは"+patCls+"ですが、パットの4ベット圏（9ロー以下）に届かず、3ベットに対して継続できる強さではありません。Tロー以下の完成形は崩して引くドローとしては扱わないため、ドロー基準では救済されません。この局面では参加圏外で、フォールドが基準です。";
+      }
+    } else {
+      var lateVil0 = isLatePos(cur.vilPos);
+      desc = "完成形のクラスは"+patCls+"ですが、4ベット（ほぼオールイン）へのコール基準はパット"+(lateVil0 ? "97" : "96")+"ロー以下"
+        +(lateVil0 ? "（相手がレイト扱い＝"+cur.vilPos+"のため97ローまで広がります）" : "（パット97ローで受けられるのは相手がレイト扱い＝CO／BTN／SBのときだけです）")
+        +"で、その外側です。Tロー以下の完成形は崩して引くドローとしては扱わないため、ドロー基準では救済されません。この局面では参加圏外で、フォールドが基準です。";
+    }
+    if(isWeakMade(ev) && evFdTrap(ev))
+      desc += " 崩して引く形については、"+trapDisqualifyNote(evFdTrap(ev))+"。";
+  } else if(ev.plan==="draw2"){
+    var ks = ev.d2q ? ev.d2q.ks : (ev.d2 ? ev.d2.ks : []);
+    var ksStr = ks.map(rankLabel).join("-");
+    if(cur.mode==="vs3bet"){
+      desc = (decideOpen(cur.heroPos, ev, cur.effBB, cur.hand).primary==="raise"
+        ? "オープン時は8以下3枚（"+ksStr+"）の2枚チェンジ形として参加圏でしたが、"
+        : "8以下3枚（"+ksStr+"）の形でも、")
+        + "3ベットに対して2枚チェンジでは継続できません。この局面ではフォールドが基準です。";
+    } else if(cur.mode==="vs4bet"){
+      desc = "8以下3枚（"+ksStr+"）の形でも、4ベット（ほぼオールイン）にコールできる強さではありません。この局面では参加圏外です。";
+    } else if(draw2Run(ev) && !(cur.mode==="vsopen" && cur.heroPos==="BB" && cur.vilPos==="SB")){
+      desc = ksStr+"は3枚連続の3連形で、引く2枚の一部がストレートになってアウツが削れるため一段弱い形です。3連形が圏内に入るのは、トップ7以下の低い連でBBがSBオープンにコールする場面だけです。この局面では参加圏外で、フォールドが基準です。";
+    } else if(cur.mode==="vsopen" && cur.heroPos==="BB" && cur.vilPos==="SB" && draw2Run(ev)){
+      /* BB対SBで3連形が圏内なのはトップ7以下の低い連だけ。トップ8の8-7-6は
+         完成しても8ロー止まりで、3連の割引と合わせるとコール圏に入らない。
+         スタックの浅さが理由ではない（シングルオープンへのBBコールは追加2BBで閉められる）。 */
+      desc = ksStr+"は3枚連続の3連形で、引く2枚の一部がストレートになってアウツが削れるため一段弱い形です。BBがSBオープンにコールする場面でも、3連形が圏内に入るのはトップ7以下の低い連だけです。この局面では参加圏外で、フォールドが基準です。";
+    } else if(draw2InRangeSpot(cur.mode, cur.heroPos, cur.vilPos)){
+      /* 圏内スポットのバラけた8以下3枚は、スタック水準によらず参加する
+         （オープンBTN/SBはレイズ、BB対CO/BTN/SBはコール）ため、通常はここに来ない。
+         旧形式の成績ファイルの履歴など、判定だけがフォールドで残っている場合の受け皿で、
+         浅さや価格を理由にはしない。 */
+      desc = ksStr+"（8以下3枚）の形ですが、この局面では参加圏外で、フォールドが基準です。";
+    } else if(cur.mode==="open"){
+      desc = ksStr+"（8以下3枚）の形ですが、オープンで2枚チェンジが参加圏に入るのはBTN/SBだけです。"+cur.heroPos+"では参加圏外で、フォールドが基準です。";
+    } else {
+      desc = ksStr+"（8以下3枚）の形ですが、この組み合わせ（"+cur.vilPos+"のオープンに"+cur.heroPos+"）のコール圏に2枚チェンジは含まれません。8以下3枚でコールできるのは、BBがCO/BTN/SBのオープンに受ける場面だけです。この局面では参加圏外です。";
+    }
+    if(sdTrapD1(ev.d1) || fdTrapD1(ev.d1)) desc = trapFactNote(ev)+"。"+desc;
+    else if(evFdTrap(ev)) desc = trapDisqualifyNote(evFdTrap(ev))+"。"+desc;
+  } else if(ev.plan==="draw1" && ev.d1){
+    var ts = drawTS(ev.d1);
+    var cls = lowName(ts.top, ts.second)+"級（SD・FDなし）";
+    if(cur.mode==="open"){
+      var openCrit = {UTG:"8ロードロー以下（2を含む低い4枚）", MP:"96ロードロー以下", HJ:"9ロードロー以下", CO:"Tロードロー以下", BTN:"Tロードロー以下", SB:"Tロードロー以下"}[cur.heroPos];
+      desc = "1枚引きの形のクラスは"+cls+"ですが、"+cur.heroPos+"の基準（"+openCrit+"）を満たしません。この局面では参加圏外で、フォールドが基準です。";
+    } else if(cur.mode==="vsopen"){
+      desc = "1枚引きの形のクラスは"+cls+"ですが、この組み合わせ（"+cur.vilPos+"のオープンに"+cur.heroPos+"）では参加圏外です。フォールドが基準です。";
+    } else if(cur.mode==="vs3bet"){
+      desc = "1枚引きの形のクラスは"+cls+"ですが、3ベットに対して継続できる強さではありません。この局面では参加圏外で、フォールドが基準です。";
+    } else {
+      desc = "1枚引きの形のクラスは"+cls+"ですが、4ベット（ほぼオールイン）にコールできる強さではありません。この局面では参加圏外で、フォールドが基準です。";
+    }
+    var relFdF = relevantFdTrap(ev);
+    if(relFdF) desc += " なお、"+trapDisqualifyNote(relFdF)+"。その形では参加できません。";
+  } else {
+    /* 形自体が弱い／参加圏外の手（弱いハンド・SDやフラッシュの罠）は、evaluate の
+       説明が既にプラン提示になっていないためそのまま使う。旧形式の成績ファイルの
+       履歴（内部情報なし）では説明文を持たないため、圏外であることだけを示す。 */
+    desc = ev.desc || "この局面では参加圏外です。フォールドが基準です。";
+  }
+  if(includePair!==false && ev.hasPair && ev.plan && ev.plan!=="trash"){
+    if(ev.blockerRanks && ev.blockerRanks.length)
+      desc += " ペアのブロッカー（"+ev.blockerRanks.map(rankLabel).join("・")+"）があっても、この局面の基準には届きません。";
+    else if(ev.distinctCount<=3 && ev.pairFact)
+      desc += " "+ev.pairFact+"。";
+    else
+      desc += " ペアの有無でこの局面の結論は変わりません。";
+  }
+  return {typeLabel: ev.typeLabel==="弱いハンド" ? "弱いハンド" : "参加圏外のハンド",
+          desc:desc,
+          score:outOfRangeDisplayScore(ev.score, sdTrapD1(ev.d1) || fdTrapD1(ev.d1) || ev.flush),
+          keep:null, target:null,
+          plan:ev.plan, pairChip:"", hasPair:ev.hasPair};
+}
+function lowName(top, second){
+  /* 残す4枚のトップが7未満（例：2-3-4-6）でも、完成形の天井は7ロー。
+     「64ロー」のような存在しない完成形の名前にはしない。 */
+  if(top<7) return "7ロー";
+  var t = top===10 ? "T" : rankLabel(top);
+  if(top<=11 && second!==undefined && second<top) return t+""+(second===10 ? "T" : second)+"ロー";
+  return t+"ロー";
+}
+/* パット／1枚ドローの説明文。判定がフォールドの局面でもドロープランの提示に
+   ならないよう、残し方・外すカード・狙いは書かず、形のクラスだけを示す
+   （残し方と狙いは、実際に参加する局面のハンド評価と金枠強調で示す）。
+   Q・K・Aローは狙う対象にならないため、天井がQロー以上の形を「○ロー級の
+   ドロー」とは呼ばず、成立しないことを明記する。 */
+function patFact(ev){
+  if(ev.patTop<=11) return "完成形のクラスは "+lowName(ev.patTop, ev.patSecond)+" です";
+  return "5枚の完成形でも "+lowName(ev.patTop, ev.patSecond)+" 止まりで、どのポジションのパット基準にも届きません";
+}
+function draw1Fact(ev, style, disc){
+  if(isStrongPat(ev)) return "完成形は"+lowName(ev.patTop, ev.patSecond)+"のパットで、上位カードを切って引くドローとしては評価しません";
+  var d1 = ev.d1, ts = drawTS(d1);
+  if(ts.top>=12) return "1枚引きの形でも天井は"+rankLabel(ts.top)+"ロー止まりで、ドローとして成立しません";
+  if(isPremiumDraw(d1)) return premiumDrawNote(d1);
+  /* SD／FDがある形は「○ロー級のドロー」とは呼ばない。SD・FDの時点で失格であり、
+     3-4-5-6残しのように狙いのロー自体が作れない形もある。両方ある形は両方明記する。 */
+  if(d1.straightRisk || d1.fd){
+    var trapS = trapFactNote(ev);
+    if(d1.fromStraight) trapS = "元の5枚はストレートが完成しており、"+trapS;
+    return trapS;
+  }
+  if(ev.flush) return "5枚とも同じスート（フラッシュ）のため、1枚引きの形としては扱いません";
+  var factS = "1枚引きの形のクラスは "+lowName(ts.top, ts.second)+"級（SD・FDなし）です";
+  var relFdFact = relevantFdTrap(ev);
+  if(relFdFact) factS += "。なお、"+trapDisqualifyNote(relFdFact);
+  return factS;
+}
+/* ナッツ級パット：86ロー以下。
+   87ロー以上のラフな8ローや9ロー・Tロー級はトラップする強さがないため含めない。 */
+function isNutsPat(ev){
+  return !!(ev.patValid && (ev.patTop<=7 || (ev.patTop===8 && ev.patSecond<=6)));
+}
+
+/* ============ decision engine ============ */
+function madeTrapReason(ev){
+  if(ev.straightPat && isPremiumDraw(ev.d1)) return "元の5枚はストレートが完成していますが、6を切る形は"+premiumDrawNote(ev.d1);
+  if(ev.straightPat) return "5枚でストレートが完成しています。2-7ではパットとして最弱クラスで、完成ハンドとしては使えません。崩して1枚引く形も、抜けたランクを引くとストレートが再完成するSDがあり、ドローとして失格です";
+  if(ev.flush) return "5枚とも同じスート（フラッシュ）で、2-7では大きなマイナスです。完成ハンドとしては使えず、崩して1枚引く形もドローとしては扱いません";
+  return null;
+}
+function decideOpen(heroPos, ev, effBB, hand){
+  var reasons = [], primary, acceptable = [];
+  var d1 = ev.d1, d2 = ev.d2;
+  var sd = d1 && d1.straightRisk && !d1.premiumKeep;
+  var fd = d1 && d1.fd;
+  var validDraw1 = validDraw1Shape(d1, ev);
+  var patOk = false, drawOk = false, draw2Ok = false;
+  var patLabel = "", drawLabel = "", rate = "";
+
+  if(heroPos==="UTG"){
+    rate = "約10%"; patLabel = "Tロー以下"; drawLabel = "8ロードロー以下（2を含む6以下中心の4枚）";
+    patOk = patAtMost(ev, 10, 10);
+    if(validDraw1 && drawAtMost(d1, 8, 8)){
+      var ts = drawTS(d1);
+      if(ts.ks.indexOf(2)>=0 && ts.ks[2]<=6) drawOk = true;
+    }
+  } else if(heroPos==="MP" || heroPos==="HJ"){
+    rate = heroPos==="MP" ? "約14%" : "約18%";
+    patLabel = "Tロー以下＋J8弱形"; patOk = patAtMost(ev, 10, 10) || patAtMost(ev, 11, 8);
+    if(heroPos==="MP"){ drawLabel = "96ロードロー以下"; drawOk = validDraw1 && drawAtMost(d1, 9, 6); }
+    else { drawLabel = "9ロードロー以下"; drawOk = validDraw1 && drawAtMost(d1, 9, 9); }
+  } else if(heroPos==="CO"){
+    rate = "約27%"; patLabel = "J9ロー以下"; drawLabel = "Tロードロー以下";
+    patOk = patAtMost(ev, 10, 10) || patAtMost(ev, 11, 9);
+    drawOk = validDraw1 && drawAtMost(d1, 10, 10);
+  } else { // BTN / SB
+    rate = "約40%"; patLabel = "J9ロー以下"; drawLabel = "Tロードロー";
+    patOk = patAtMost(ev, 10, 10) || patAtMost(ev, 11, 9);
+    drawOk = validDraw1 && drawAtMost(d1, 10, 10);
+    draw2Ok = draw2Smooth(ev);
+  }
+
+  /* 二重入口：パット入口を優先し、届かなければドロー入口を見る。
+     Tロー以下の完成形だけは崩さないため、ドロー入口を無効化する。
+     Jローは弱い完成形で、パット基準に届かなくてもドロー基準に一致すれば参加できる。 */
+  if(isStrongPat(ev)){ drawOk = false; draw2Ok = false; }
+  /* プレミアムドローはUTG含む全ポジションでオープン圏（パット入口が優先する局面ではそちらで参加） */
+  if(isPremiumDraw(d1) && !isStrongPat(ev)) drawOk = true;
+  reasons.push(heroPos+"の参加率は"+rate+"です。パットは「"+patLabel+"」、1枚チェンジは「"+drawLabel+"」が基準で、1枚チェンジはSD・FDなしが基本条件です"+(d1 && d1.premiumKeep ? "（2を含む6以下4枚のプレミアムドローだけSD失格の例外で、FDは失格のままです）" : ""));
+  if(ev.patValid) reasons.push(patFact(ev));
+  var mtr = madeTrapReason(ev); if(mtr) reasons.push(mtr);
+  if(d1 && !isStrongPat(ev) && !patOk) reasons.push(draw1Fact(ev, "open"));
+  /* 2枚チェンジの残しに触れるのは、パット／1枚ドローで決まらず判断がそこにかかる場合だけ。
+     パットや1枚ドローで参加が決まっているハンドで「2枚チェンジも残せる」と書くと、
+     本線の1枚ドローを崩す形が選択肢にあるように読めてしまう。 */
+  if(ev.d2q && !isStrongPat(ev) && !patOk && !drawOk){
+    if(heroPos==="BTN" || heroPos==="SB"){
+      if(draw2Run(ev)) reasons.push(draw2RunNote(ev));
+      else reasons.push("8以下3枚の形は "+ev.d2q.ks.map(rankLabel).join("-")+"（バラけた低い3枚）で、BTN/SBのオープンでは参加圏です。参加根拠はこの2枚チェンジ形です");
+    } else {
+      reasons.push("8以下3枚（"+ev.d2q.ks.map(rankLabel).join("-")+"）の形もありますが、オープンで2枚チェンジが参加圏に入るのはBTN/SBだけです。"+heroPos+"では参加理由になりません");
+    }
+  }
+  var entry = null;
+  if(patOk){ primary = "raise"; entry = "pat"; reasons.push("パットが"+heroPos+"の基準「"+patLabel+"」に入っています"); }
+  else if(drawOk){ primary = "raise"; entry = "draw1"; reasons.push(isPremiumDraw(d1)
+    ? "プレミアムドローは最上位ドロー級として、UTG含む全ポジションでオープン圏です"
+    : (isWeakMade(ev) ? "完成形"+lowName(ev.patTop, ev.patSecond)+"はパット基準「"+patLabel+"」に届きませんが、" : "")+"1枚ドローが"+heroPos+"の基準「"+drawLabel+"」に入っています（SD・FDなし）"); }
+  else if(draw2Ok){ primary = "raise"; entry = "draw2"; reasons.push((isWeakMade(ev) ? "完成形"+lowName(ev.patTop, ev.patSecond)+"はパット基準「"+patLabel+"」に届きませんが、" : "")+"2枚チェンジはBTN/SBのみ「8以下3枚」で参加可能で、この3枚はすべて8以下です"); }
+  else {
+    primary = "fold";
+    if(isStrongPat(ev)) reasons.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、Tロー以下の完成形は崩して引くドローとしては扱いません。"+heroPos+"のパット基準「"+patLabel+"」に届かないためフォールドです");
+    else if(sd && d1 && drawAtMost(d1, 11, 11) && ev.patValid && ev.patTop===11)
+      reasons.push("SDがある形でもJローなら参加できますが、この形はパット基準（"+patLabel+"）にも届いていません。例：4-5-6-7＋J のJ7ローはパットとして使えますが、4-5-6-7-7はパットにならず1枚引きの形もSDありのため降ります（ペア自体が減点なのではなく、パットという逃げ道がないことが理由です）");
+    else if(sd || fd) reasons.push("1枚引きの形に"+(sd && fd ? "ストレートドロー（SD）とフラッシュドロー（FD）" : sd ? "ストレートドロー（SD）" : "フラッシュドロー（FD）")+"があり、ドローとして失格です。基本条件「SD・FDなし」を満たしません");
+    if(draw2Run(ev) && (heroPos==="BTN" || heroPos==="SB")){
+      reasons.push("3連形の2枚チェンジが圏内に入るのは、トップ7以下の低い連でBBがSBオープンにコールする場面だけです。オープン圏には入りません");
+    }
+    if(!isStrongPat(ev)) reasons.push("パット・ドローとも"+heroPos+"の参加基準に届きません");
+    /* 許容ラインは基準の一段外側だけ。ポジションを問わずJ9ドローまで許容すると、
+       UTG基準（8ドロー）から大きく外れた手まで「惜しい」ことになってしまう。 */
+    var nearDraw = {UTG:[9,9], MP:[9,9], HJ:[10,10], CO:[11,9], BTN:[11,9], SB:[11,9]}[heroPos] || [11,9];
+    var nearPatSecond = (heroPos==="CO" || heroPos==="BTN" || heroPos==="SB") ? 10 : 9;
+    if(!isStrongPat(ev) && validDraw1 && d1 && drawAtMost(d1, nearDraw[0], nearDraw[1])) acceptable.push("raise");
+    else if(ev.patValid && ev.patTop===11 && ev.patSecond<=nearPatSecond && heroPos!=="UTG") acceptable.push("raise");
+  }
+  if(entry==="pat" && ev.patTop===11) reasons.push("Jローは相手のチェンジに対して勝率51%〜57%程度の薄い勝ちです。参加はできますが過信しないでください");
+  return {primary:primary, acceptable:acceptable, reasons:reasons, entry:entry};
+}
+
+function decideVsOpen(heroPos, vilPos, ev, effBB, hand){
+  var reasons = [], acceptable = [];
+  var d1 = ev.d1, d2 = ev.d2;
+  var sd = d1 && d1.straightRisk && !d1.premiumKeep;
+  var fd = d1 && d1.fd;
+  var validDraw1 = validDraw1Shape(d1, ev);
+  var disc = d1 ? discardRanks(hand, d1.keep) : [];
+  var pairBlocker = d1 && disc.some(function(r){ return d1.keep.some(function(c){ return c.r===r; }); });
+  /* バランス調整で3ベットに回るのは、ペアのブロッカー形とJを外す形。
+     J-8-7-3-2 は完成形J8ローとしてはパット3ベット圏（Tロー以下）に届かないが、
+     Jを切る87ドローとして3ベット圏に入る。Q・K・Aを外す形はコールに回す。 */
+  var balance3 = pairBlocker || disc[0]===11;
+
+  var cat, pat3Lim, draw3Lim, hasCall = false, call96 = false, call9 = false, call2 = false, balance = false;
+  if(vilPos==="UTG" || vilPos==="MP" || vilPos==="HJ"){
+    cat = "相手"+vilPos+"（アーリー）→ 自分Any";
+    pat3Lim = "9ロー以下（97ロー・98ローを含む）or T8ロー以下"; draw3Lim = [8,8]; call96 = true; hasCall = true; balance = true;
+  } else if(vilPos==="CO" && heroPos==="BTN"){
+    cat = "相手CO → 自分BTN"; pat3Lim = "Tロー以下"; draw3Lim = [8,8]; call9 = true; hasCall = true; balance = true;
+  } else if(heroPos==="SB"){
+    cat = "相手"+vilPos+" → 自分SB"; pat3Lim = "Tロー以下"; draw3Lim = [8,8]; hasCall = false; balance = false;
+  } else if(heroPos==="BB" && vilPos==="SB"){
+    /* 浅いスタック（40BB未満）では9ロードローを3ベットしない。天井が9ロー止まりのドローで
+       9BBまで上げると、4ベットオールインが返ってきたときに「9BBを捨てて降りる」か
+       「9ロー狙いでコールオフする」かの二択になり割に合わないため、コールに回してIPで1枚引く。
+       3ベット圏のドローは8ロードロー以下に絞る（深いスタックでは従来どおり9ドローも3ベット圏）。 */
+    var shallowBBvsSB = effBB<40;
+    cat = "相手SB → 自分BB"; pat3Lim = "Tロー以下";
+    draw3Lim = shallowBBvsSB ? [8,8] : [9,9];
+    call9 = shallowBBvsSB; call2 = true; hasCall = true; balance = false;
+  } else { // BB vs CO/BTN
+    cat = "相手"+vilPos+" → 自分BB"; pat3Lim = "Tロー以下"; draw3Lim = [8,8]; call9 = true; call2 = true; hasCall = true; balance = true;
+  }
+  /* 二重入口：パット入口（3ベット圏）を優先し、届かなければドロー入口を見る。
+     Tロー以下の完成形は崩さないためドロー入口を無効化し、Jローはドロー入口も使う。 */
+  var pat3 = (cat.indexOf("Any")>=0) ? (patTopAtMost(ev,9) || patAtMost(ev,10,8)) : patAtMost(ev,10,10);
+  var draw3Ok = !isStrongPat(ev) && validDraw1 && drawAtMost(d1, draw3Lim[0], draw3Lim[1]);
+  var callDrawOk = !isStrongPat(ev) && ((call96 && validDraw1 && drawAtMost(d1, 9, 6)) || (call9 && validDraw1 && drawAtMost(d1, 9, 9)));
+  reasons.push("組み合わせは「"+cat+"」の対応表。3ベット圏はパット「"+pat3Lim+"」と "+draw3Lim[0]+"ロードロー（SD・FDなし）が中心です"+(d1 && d1.premiumKeep ? "。2を含む6以下4枚のプレミアムドローはSD失格の例外で3ベット級です（FDは失格のままです）" : ""));
+  if(ev.patValid) reasons.push(patFact(ev));
+  var mtr = madeTrapReason(ev); if(mtr) reasons.push(mtr);
+  if(d1 && !isStrongPat(ev) && !pat3) reasons.push(draw1Fact(ev, "vs", disc));
+  /* 2枚チェンジの残しに触れるのは、パット／1枚ドローで決まらず判断がそこにかかる場合だけ。
+     しかも8以下3枚でコールできるのはBB対CO/BTN/SBの場面だけなので、それ以外
+     （例：UTGオープンにBTNで受ける場面）では「残せる」と書かず、圏外であることを明記する。
+     1枚ドローが本線のハンド（例：2-5-7-9-Kの97ロー級）を崩して2枚引く形は、救済にはならない。 */
+  if(ev.d2q && !isStrongPat(ev) && !pat3 && !draw3Ok && !callDrawOk){
+    if(call2){
+      if(draw2Run(ev)) reasons.push(draw2RunNote(ev));
+      else reasons.push("8以下3枚の形は "+ev.d2q.ks.map(rankLabel).join("-")+"（バラけた低い3枚）です。1枚引きの形ではコール圏に届かないため、参加根拠はこの2枚チェンジ形です");
+    } else {
+      var d2Note = "8以下3枚（"+ev.d2q.ks.map(rankLabel).join("-")+"）の形もありますが、この組み合わせ（"+cat+"）のコール圏に2枚チェンジは含まれません。8以下3枚でコールできるのは、BBがCO/BTN/SBのオープンに受ける場面だけです。したがってこの形は参加理由になりません";
+      if(validDraw1 && drawAtMost(d1, 9, 9)){
+        var ts9 = drawTS(d1);
+        d2Note += "。1枚引きの形のクラス（"+lowName(ts9.top, ts9.second)+"級）が圏外である以上、2枚チェンジの形に崩しても救済にはなりません";
+      }
+      reasons.push(d2Note);
+    }
+  }
+
+  var primary, entry = null;
+  if(pat3){
+    primary = "3bet"; entry = "pat";
+    reasons.push("パットが3ベット圏「"+pat3Lim+"」に入っています。完成ハンドで値段を上げます");
+    if(isIP(heroPos, vilPos) && isNutsPat(ev)){
+      if(acceptable.indexOf("call")<0) acceptable.push("call");
+      reasons.push("ただしあなたはIPで、パットは "+lowName(ev.patTop, ev.patSecond)+" のナッツ級（86ロー以下）です。この場合に限り、低頻度のコールも許容します（頻度戦略）。標準は3ベットのままで、コールは毎回ではなく一部だけを混ぜる想定です。コール側にもナッツ級が混ざることでコール圏が「ドローだけ」と読み切られずキャップされなくなり、相手はポストドローで気軽にブラフや薄いバリューを打てなくなります。また、3ベットすると降りてしまう相手の弱いパットやドローを残せる利点もあります。IPだからこそドロー後も後手にならず、このトラップが機能します");
+    }
+  } else if(draw3Ok){
+    entry = "draw1";
+    if(isPremiumDraw(d1)){
+      /* プレミアムドローはバランス調整でコールに回さず、常に3ベット級 */
+      primary = "3bet";
+      reasons.push("プレミアムドローは最上位ドロー級として3ベット圏です。バランス調整でコールに回す形ではありません");
+    } else if(balance && !balance3){
+      primary = "call";
+      reasons.push("ドローですが、バランス調整でコールに回す形です（ペアのブロッカー形とJを外す形だけを3ベットに回し、それ以外＝例：Q8732、K8732、A8732 はコール）。コール側に強いドローを残すことで相手のポストドローのブラフを制限します");
+    } else {
+      primary = "3bet";
+      if(balance && balance3 && pairBlocker) reasons.push("8ロードロー（SD・FDなし）で、ブロッカーになるペアを持つ形のため、バランス調整でも3ベットに回す形です");
+      else if(balance && balance3) reasons.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパット3ベット圏「"+pat3Lim+"」に届きませんが、Jを切るドロー（SD・FDなし）として3ベット圏です。バランス調整でもJを外す形は3ベット側です");
+      else reasons.push(draw3Lim[0]+"ロードロー（SD・FDなし）は3ベット圏です");
+    }
+  } else if(!isStrongPat(ev) && call96 && validDraw1 && drawAtMost(d1, 9, 6)){
+    primary = "call"; entry = "draw1";
+    reasons.push("96ロードロー（SD・FDなし）は、この組み合わせではコール圏です");
+  } else if(!isStrongPat(ev) && call9 && validDraw1 && drawAtMost(d1, 9, 9)){
+    primary = "call"; entry = "draw1";
+    if(heroPos==="BB" && vilPos==="SB" && effBB<40){
+      reasons.push("9ロードロー（SD・FDなし）ですが、有効スタック "+effBB+"BB と浅い（40BB未満）ため3ベットはしません。天井が9ロー止まりのドローで9BBまで上げると、4ベットオールインが返ってきたときに「9BBを捨てて降りる」か「9ロー狙いでコールオフする」かの二択になり、どちらも割に合いません。浅いときはコールに回し、アクションを閉めてIPで1枚引くのが基準です（40BB以上あれば従来どおり3ベット圏です）");
+    } else {
+      reasons.push("9ロードロー（SD・FDなし）はコール圏です");
+    }
+  } else if(!isStrongPat(ev) && call2 && draw2Smooth(ev)){
+    primary = "call"; entry = "draw2";
+    reasons.push((isWeakMade(ev) ? "完成形"+lowName(ev.patTop, ev.patSecond)+"はパット3ベット圏に届きませんが、" : "")+"「8以下3枚」の2枚チェンジ（バラけた形）は、この組み合わせではコールで参加できます");
+  } else if(!isStrongPat(ev) && call2 && draw2Run(ev) && heroPos==="BB" && vilPos==="SB" && ev.d2q.ks[2]<=7){
+    primary = "call"; entry = "draw2";
+    reasons.push("3連形の2枚チェンジは一段下の評価ですが、トップが7以下の低い連（"+ev.d2q.ks.map(rankLabel).join("-")+"）は、BBがSBオープンにコールで閉められるこの場面だけコール圏に入ります");
+  } else if(!isStrongPat(ev) && call2 && draw2Run(ev)){
+    primary = "fold";
+    if(heroPos==="BB" && vilPos==="SB") reasons.push("トップ8の3連（8-7-6）は完成しても8ロー止まりで、3連の割引と合わせるとコール圏には入りません。圏内はトップ7以下の低い連だけです");
+    else reasons.push("3連形の2枚チェンジがコール圏に入るのは、トップ7以下の低い連で、BBがSBオープンにコールする場面だけです");
+  } else {
+    primary = "fold";
+    if(isStrongPat(ev)) reasons.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、Tロー以下の完成形は崩して引くドローとしては扱いません。判定はパットのクラスに3ベット圏「"+pat3Lim+"」を当てはめます");
+    else if(isWeakMade(ev)) reasons.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパット3ベット圏「"+pat3Lim+"」に届かず、崩して引くドロー形も3ベット／コール圏に届きません");
+    else if(sd || fd) reasons.push("1枚引きの形に"+(sd && fd ? "ストレートドロー（SD）とフラッシュドロー（FD）" : sd ? "ストレートドロー（SD）" : "フラッシュドロー（FD）")+"があり、ドローとして失格です。3ベット／コールの条件「SD・FDなし」を満たしません");
+    if(!hasCall) reasons.push("SBからのコールは対応表にありません（コールなし）。やるなら3ベット、でなければフォールドです");
+    if(isStrongPat(ev) && !pat3) reasons.push("完成形は3ベット圏に届かず、完成形をコールで立てる選択は表にありません");
+    reasons.push("3ベット圏・コール圏のどちらにも入りません");
+    /* 許容ラインは基準の一段外側だけ。アーリー相手のコール圏は96ドローまでで、
+       97ロードロー（BTN対アーリーを含む）はコールに広げずフォールドが基準のため
+       許容にも入れない。SB対CO/BTNの9ドローだけ、3ベット圏（8ドロー）の一段外側
+       として許容する。JローパットはJTローを除き一段外側として許容する。 */
+    if(!hasCall && !isStrongPat(ev) && validDraw1 && d1 && drawAtMost(d1, 9, 9)) acceptable.push("3bet");
+    else if(ev.patValid && ev.patTop===11 && ev.patSecond<=9) acceptable.push(hasCall && heroPos==="BB" && vilPos==="SB" ? "call" : "3bet");
+  }
+  /* シングルオープンへのコールは、浅いスタックでもフォールドに変換しない。
+     オープンは3BBで、BBは追加2BBでアクションを閉められ、他のポジションも3BBで
+     参加できる。有効20〜25BBでもコール後に17〜22BB残るため、対応表でコール圏に
+     入ったドロー（バランス調整でコールに回す8ロードロー、96／9ロードロー、
+     BBの8以下3枚など）の価格が合わないことはない。浅さで変わるのは上の
+     BB対SBの9ロードロー（40BB未満では3ベットせずコール）だけである。
+     価格が大きいvs3ベット／vs4ベットは、もともと継続レンジ自体が狭く設定されており、
+     追加の上書きは置かない。 */
+  var ipHero = isIP(heroPos, vilPos);
+  reasons.push("3ベットする場合はサイズが基準です：オープン3bbに対して "+(ipHero ? "IPのあなたは約3倍＝9bb" : "OOPのあなたは約4倍＝12bb")+"");
+  return {primary:primary, acceptable:acceptable, reasons:reasons, entry:entry};
+}
+
+function decideVs3Bet(heroPos, vilPos, ev, effBB, hand, threeSize){
+  var reasons = [], acceptable = [];
+  var d1 = ev.d1;
+  var sd = d1 && d1.straightRisk && !d1.premiumKeep;
+  var fd = d1 && d1.fd;
+  var validDraw1 = validDraw1Shape(d1, ev);
+  var disc = d1 ? discardRanks(hand, d1.keep) : [];
+  var heroIP = isIP(heroPos, vilPos);
+  var capNear = threeSize >= effBB*0.3 || effBB<=45;
+  reasons.push("自分のオープンに3ベットが返ってきた局面です。あなたは"+(heroIP ? "IP（インポジション）" : "OOP（アウトオブポジション）")+"です。3ベットサイズが大きいNLでは、9ロードローや2枚チェンジは素直に降りるのが基本です");
+  if(ev.patValid) reasons.push(patFact(ev));
+  var mtr = madeTrapReason(ev); if(mtr) reasons.push(mtr);
+  /* 二重入口：パット入口（9ロー以下＝4ベット圏。97ロー・98ローを含む）を優先し、
+     届かなければドロー入口を見る。Tロー以下の完成形は原則崩さず、Jローは
+     ドロー入口（8ロー以下・SD・FDなし）も使う。例外は3ベットを受けた
+     T8ロー級だけで、Tを切る87ドロー級（SD・FDなし）としてOOPならコール、
+     IPなら4ベットする。98ロー級は例外ではなく、パットとして4ベットする。 */
+  var pat4 = patTopAtMost(ev,9);
+  var t8Draw = vs3betT8DrawInfo(heroPos, vilPos, ev, hand);
+  if(t8Draw){
+    var tsT8 = drawTS(d1);
+    reasons.push("Tを切る"+lowName(tsT8.top, tsT8.second)+"ドロー（SD・FDなし）は、3ベットを受けた"+lowName(ev.patTop, ev.patSecond)+"の例外として"+(t8Draw.action==="4bet" ? "IPのため4ベット圏" : "OOPのためコール圏")+"です");
+  } else if(isPremiumDraw(d1) && !pat4) reasons.push(premiumDrawNote(d1));
+  else if(d1 && !isStrongPat(ev) && !pat4) reasons.push(draw1Fact(ev, "vs", disc));
+
+  var primary, entry = null;
+  if(pat4){
+    primary = "4bet"; entry = "pat";
+    reasons.push("9ロー以下のパット（97ロー・98ローを含む）は4ベット圏です。4ベットは通常オールイン（またはほぼオールイン）で、30bb程度に刻む選択肢もあります");
+  } else if(validDraw1 && isPremiumDraw(d1)){
+    /* プレミアムドローは最上位ドロー級。IPなら4ベット、OOPならコールで受ける
+       （反対のアクションは許容ライン）。Tロー完成形でも、パット入口で届かない
+       この局面では崩して引く形で判定する。 */
+    entry = "draw1";
+    if(heroIP){
+      primary = "4bet"; acceptable.push("call");
+      reasons.push("プレミアムドローは最上位ドロー級で、IPのため4ベット圏です。4ベットは通常オールイン（またはほぼオールイン）です");
+    } else {
+      primary = "call"; acceptable.push("4bet");
+      reasons.push("プレミアムドローは最上位ドロー級で、OOPのためコールで受けます。フォールドする形ではありません");
+    }
+  } else if(!isStrongPat(ev) && validDraw1 && drawAtMost(d1, 7, 7)){
+    entry = "draw1";
+    var ts7 = drawTS(d1);
+    if(ts7.second<=5 || (heroIP && disc[0]===11)){
+      primary = "4bet";
+      reasons.push(heroIP && disc[0]===11 && ts7.second>5
+        ? "IPでJを含むドロー（SD・FDなし）は4ベット圏です。完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届きませんが、Jを切るドローとして4ベットします"
+        : "SD・FDがない7ロードローのうち、滑らかな形は4ベット圏に入ります（SD・FDがない7ロードローの一部が該当します）");
+      acceptable.push("call");
+    } else {
+      primary = "call";
+      reasons.push("SD・FDがない8ロー以下のドローはコール圏です。7ロードローでも粗い形は4ベットではなくコールに回します");
+      if(heroIP) acceptable.push("4bet");
+    }
+  } else if((!isStrongPat(ev) || t8Draw) && validDraw1 && drawAtMost(d1, 8, 8)){
+    /* ここに入る完成形はJローと、例外のT8ロー級だけ（98ロー級はパット入口で上の4ベット）。
+       IPでJを含む8ロードロー（例：J-8-7-3-2のJを切る87ドロー）は4ベット圏。
+       Tを含む形（T-8-7-3-2）は完成形T8ローのパットで、原則は崩さないが、
+       3ベットを受けた場合だけTを切る87ドローとして扱い、OOPならコール、
+       IPなら4ベットする（反対のアクションは許容にも入れない）。
+       OOPのJ含む8ドローと、Q・K・Aを外す8ドローはコール圏。 */
+    entry = "draw1";
+    if(t8Draw && heroIP){
+      primary = "4bet";
+      var tsT8ip = drawTS(d1);
+      reasons.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届きませんが、IPで3ベットを受けた局面では例外として、Tを切る"+lowName(tsT8ip.top, tsT8ip.second)+"ドロー（SD・FDなし）として4ベットします。4ベットは通常オールイン（またはほぼオールイン）です");
+    } else if(heroIP && disc[0]===11){
+      primary = "4bet";
+      reasons.push("IPでJを含む8ロードロー（SD・FDなし）は4ベット圏です。完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届きませんが、Jを切るドローとして4ベットします。4ベットは通常オールイン（またはほぼオールイン）です");
+      acceptable.push("call");
+    } else {
+      primary = "call";
+      if(t8Draw){
+        var tsT8c = drawTS(d1);
+        reasons.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届きませんが、OOPで3ベットを受けた局面では例外として、Tを切る"+lowName(tsT8c.top, tsT8c.second)+"ドロー（SD・FDなし）としてコールします。OOPのため4ベットまでは大きくしません");
+      } else {
+        reasons.push((isWeakMade(ev) ? "完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届きませんが、崩して引く形は" : "")+"SD・FDがない8ロー以下のドローでコール圏です"+(capNear ? "。今回の3ベットはオールインキャップに近く、価格面でもコールしやすい局面です" : ""));
+      }
+      if(heroIP) acceptable.push("4bet");
+    }
+  } else {
+    primary = "fold";
+    if(!isStrongPat(ev) && validDraw1 && drawAtMost(d1, 9, 9)) reasons.push("9ロードローは3ベットされたら降ります。コールするオッズが合わないことが多く、ポストドローの大きなポットを弱いレンジで戦うことになります");
+    if(ev.plan==="draw2") reasons.push("2枚チェンジハンドは3ベットされたら降ります");
+    if(!isStrongPat(ev) && (sd || fd)) reasons.push("1枚引きの形に"+(sd && fd ? "ストレートドロー（SD）とフラッシュドロー（FD）" : sd ? "ストレートドロー（SD）" : "フラッシュドロー（FD）")+"があり、ドローとして失格です。4ベット／コールの条件「SD・FDなし」を満たしません");
+    if(isStrongPat(ev)){
+      var t8InfoF = t8PatDrawInfo(hand, ev);
+      if(t8InfoF && !t8InfoF.clean)
+        reasons.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、パットの4ベット圏は9ロー以下までで届きません。3ベットを受けたT8ローはTを切る8ドロー（SD・FDなし）で"+(heroIP ? "4ベット" : "コール")+"できる例外がありますが、"+t8InfoF.trapNote+"。そのため例外には入りません");
+      else
+        reasons.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、Tロー以下の完成形は崩して引くドローとしては扱いません。パットの4ベット圏は9ロー以下までで、このクラスは届きません");
+    }
+    else if(isWeakMade(ev)) reasons.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届かず、崩して引くドロー形も継続基準（8ロー以下・SD・FDなし）に届きません");
+    if(!pat4 && !((!isStrongPat(ev) || t8Draw) && validDraw1 && drawAtMost(d1,8,8))) reasons.push("十分強いハンドだけをコールもしくは4ベットに回します");
+  }
+  return {primary:primary, acceptable:acceptable, reasons:reasons, entry:entry};
+}
+
+function decideVs4Bet(heroPos, vilPos, ev, effBB, hand){
+  var reasons = [], acceptable = [];
+  var d1 = ev.d1;
+  var sd = d1 && d1.straightRisk && !d1.premiumKeep;
+  var fd = d1 && d1.fd;
+  var validDraw1 = validDraw1Shape(d1, ev);
+  var disc = d1 ? discardRanks(hand, d1.keep) : [];
+  var heroIP = isIP(heroPos, vilPos);
+  reasons.push("自分が3ベットした後に、相手から4ベット（ほぼオールイン）が返ってきた局面です。あなたは"+(heroIP ? "IP" : "OOP")+"です。4ベットまで入ると残りスタックが少なく、ドローハンドでコールするには相当強い形が必要です");
+  if(ev.patValid) reasons.push(patFact(ev));
+  var mtr = madeTrapReason(ev); if(mtr) reasons.push(mtr);
+
+  /* 二重入口：パット入口を優先し、届かなければドロー入口を見る。
+     パットのコール基準は通常96ロー以下。ただし相手がレイト扱い（CO／BTN／SB）のときは
+     オープンレンジが広く、4ベットレンジにもドローやT・Jローのパットが混ざるため、
+     パット97ローまでコールで受ける。98ロー以上はレイト相手でもフォールド。
+     Tロー以下の完成形（97ロー・98ロー・T8ローなど）は崩さないため、パット基準の
+     外側ならドロー基準では救済されない。Jローだけはドロー入口（86ロードロー以下）も使う。
+     「IPなら9・Tを含む8ロードローまでコール」という広げ方は、9やTを外す形が
+     完成形98ロー／T8ローそのものであるため、二重入口の原則（Tロー以下は崩さない、
+     98ロー以上はレイト相手でもフォールド）と両立しない。したがって98ロー・T8ローは
+     IPでもパット基準で判定し、ドロー入口では救済しない。 */
+  var lateVil = isLatePos(vilPos);
+  var patCallSecond = lateVil ? 7 : 6;
+  var isPat97 = !!(ev.patValid && ev.patTop===9 && ev.patSecond===7);
+  var patCall = patAtMost(ev, 9, patCallSecond) || patAtMost(ev, 8, 8);
+  if(isPremiumDraw(d1) && !patCall) reasons.push(premiumDrawNote(d1));
+  else if(d1 && !isStrongPat(ev) && !patCall) reasons.push(draw1Fact(ev, "vs", disc));
+  var primary, entry = null;
+  if(patCall){
+    primary = "call"; entry = "pat";
+    if(lateVil && isPat97) reasons.push("相手はレイト扱い（"+vilPos+"）でオープンレンジが広く、4ベットレンジにもドローやT・Jローのパットが混ざります。パット97ローはレイト扱いの4ベットに対してコール圏です（レイト扱い以外が相手なら96ロー以下が基準です）");
+    else reasons.push("パット96ロー以下はコール圏です");
+  } else if(validDraw1 && isPremiumDraw(d1)){
+    /* プレミアムドローは86ロードロー以下と同等以上の最上位ドロー級としてコール圏。
+       Tロー完成形でも、パット入口で届かないこの局面では崩して引く形で判定する。 */
+    primary = "call"; entry = "draw1";
+    reasons.push("プレミアムドローは86ロードロー以下と同等以上の最上位ドロー級としてコール圏です");
+  } else if(!isStrongPat(ev) && validDraw1 && drawAtMost(d1, 8, 6)){
+    primary = "call"; entry = "draw1";
+    reasons.push((isWeakMade(ev) ? "完成形"+lowName(ev.patTop, ev.patSecond)+"はパットのコール基準に届きませんが、崩して引く形は" : "")+"SD・FDがない86ロードロー以下でコール圏です");
+  } else {
+    primary = "fold";
+    reasons.push("コール圏（パット"+(lateVil ? "97" : "96")+"ロー以下"+(lateVil ? "＝相手がレイト扱いのため97ローまで" : "")+"／SD・FDがない86ロードロー以下）に入りません");
+    if(isStrongPat(ev)) reasons.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、Tロー以下の完成形は崩して引くドローとしては扱いません。パットのコール基準"+(lateVil ? "97" : "96")+"ロー以下の外側のため、ドローの基準では救済されません"
+      +(isPat97 && !lateVil ? "。パット97ローで受けられるのは相手がレイト扱い（CO／BTN／SB）のときだけで、相手は"+vilPos+"のためフォールドが基準です（コールは境界の許容ラインです）" : ""));
+    else if(isWeakMade(ev)) reasons.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパットのコール基準に届かず、崩して引くドロー形もコール基準（SD・FDがない86ロードロー以下）に届きません");
+    else if(validDraw1 && drawAtMost(d1, 8, 8)) reasons.push("8ロードロー級でも、86ローより粗いため降ります");
+    if(!isStrongPat(ev) && (sd || fd)) reasons.push("1枚引きの形に"+(sd && fd ? "ストレートドロー（SD）とフラッシュドロー（FD）" : sd ? "ストレートドロー（SD）" : "フラッシュドロー（FD）")+"があり、ドローとして失格です。コール条件「SD・FDなし」を満たしません");
+    /* ここに来るパット97ローはレイト以外が相手の場合だけ（レイト相手は上でコールが正解）。
+       境界付近のためコールは許容ラインに残す。 */
+    if(isPat97) acceptable.push("call");
+  }
+  return {primary:primary, acceptable:acceptable, reasons:reasons, entry:entry};
+}
+
+/* ============ scenario generation ============ */
+var state = { mode:"mix", stack:"any", players:"any", total:0, correct:0, streak:0, best:0, answered:false, cur:null, history:[] };
+
+function effStack(){
+  var pools = { shallow:[20,25,28,32,38], mid:[45,55,65,75,80], deep:[90,100,120,150,200] };
+  if(state.stack==="shallow") return pick(pools.shallow);
+  if(state.stack==="mid") return pick(pools.mid);
+  if(state.stack==="deep") return pick(pools.deep);
+  /* トーナメント想定のため、ランダム時は平均スタックが浅めになる配分にする（浅い40%／標準40%／深い20%） */
+  return pick(pools.shallow.concat(pools.shallow, pools.mid, pools.mid, pools.deep));
+}
+function numPlayers(){
+  if(state.players!=="any") return parseInt(state.players,10);
+  return pick([7,7,7,6,5]);
+}
+function activePositions(n){
+  var all = POS.slice();
+  if(n===7) return all;
+  if(n===6) return all.slice(1);
+  return all.slice(2);
+}
+/* ブラインド構造（標準）：SB 0.5BB / BB 1BB / BBアンティ 1.5BB */
+var SB_BB = 0.5, BB_BB = 1, ANTE_BB = 1.5;
+var START_POT = SB_BB + BB_BB + ANTE_BB; /* 3.0BB */
+var BLIND_LABEL = "SB 0.5BB／BB 1BB＋BBアンティ 1.5BB";
+/* ブラインドとして既に出ているベット額。BBアンティ1.5BBはベットとは別にポットへ
+   入っており開始ポット3.0BBに含まれているため、ベット額から差し引くのはBBの1BBだけ。
+   アンティまで差し引くと、BBが3ベット／4ベットに絡む局面でポットが1.5BB少なくなる。 */
+function blindPosted(pos){ return pos==="SB" ? SB_BB : pos==="BB" ? BB_BB : 0; }
+/* オープンサイズは一律3BB。3ベットはオープンに対してIP約3倍＝9BB／OOP約4倍＝12BB */
+var OPEN_BB = 3;
+function threeBetSize(ip){ return ip ? OPEN_BB*3 : OPEN_BB*4; }
+
+/* 前提と矛盾しないハンドを引くための候補生成。
+   テンプレート（作られた形）の比率は下げ、自然な配牌を中心にする。テンプレート側も
+   強いパット（7〜9ロー）の重みを大きく削ってあるため、完成ハンドは自然頻度に近づく。 */
+function drawCandidate(){
+  var h = Math.random()<0.35 ? genHand() : randomHand();
+  return { hand:h, ev:evaluate(h) };
+}
+/* スポット別の配牌調整。
+   オープン設問：Tロー以下のパットは、どのポジションでも常にレイズで判断が自明なため、
+   練習問題として出題しない（原則除外）。オープンで判断が割れるパットは、ポジション次第で
+   レイズ／フォールドが分かれるJロー級だけ。強い完成ハンドは引き直して境界付近の手を中心にする。
+   vsオープン設問：プレミアムパットは出題自体は残すが（IPのナッツ級はコール許容の論点がある）、
+   自然な配牌頻度（7ローパット約0.16%／8ローパット約0.55%）に小さなブーストを残す程度まで引き直しで絞る。
+   vs3ベット／vs4ベットは前提レンジ内のハンドしか出せないため、この調整の対象外。 */
+function isPremiumPat(ev){ return !!(ev.patValid && ev.patTop<=10); }
+function patRejectRoll(ev){
+  if(ev.patTop<=7) return Math.random()<0.5;
+  if(ev.patTop===8) return Math.random()<0.45;
+  if(ev.patTop===9) return Math.random()<0.3;
+  if(ev.patTop===10) return Math.random()<0.15;
+  return false;
+}
+function dealHandForMode(mode){
+  var c = drawCandidate();
+  if(mode==="open"){
+    var tries = 0;
+    while(isPremiumPat(c.ev) && tries<80){ c = drawCandidate(); tries++; }
+    while(isPremiumPat(c.ev)){ var h = randomHand(); c = {hand:h, ev:evaluate(h)}; }
+    return c;
+  }
+  if(mode==="vsopen"){
+    var t2 = 0;
+    while(c.ev.patValid && t2<24 && patRejectRoll(c.ev)){ c = drawCandidate(); t2++; }
+    return c;
+  }
+  return c;
+}
+/* vs3bet＝「自分がオープンした」前提なので、そのポジションのオープンレンジ内のハンドだけを採用する。
+   vs4bet＝「自分が3ベットした」前提なので、相手のオープンに対する3ベット圏内のハンドだけを採用する。
+   これにより、3ベットするはずのないハンド（ペア混じりのジャンク等）で前提だけが進む出題を防ぐ。 */
+function premiseHand(mode, heroPos, vilPos, effBB){
+  for(var i=0;i<140;i++){
+    var c = drawCandidate();
+    // 完成したストレート／フラッシュは、5枚の形のままでは「オープンした／3ベットした」と言えるハンドではないため、前提ハンドには使わない
+    // （2-3-4-5-6を崩すプレミアムドローだけは例外で、前提ハンドとして使える）
+    if((c.ev.straightPat || c.ev.flush) && !isPremiumDraw(c.ev.d1)) continue;
+    var ok = false;
+    if(mode==="vs3bet") ok = decideOpen(heroPos, c.ev, effBB, c.hand).primary==="raise";
+    else if(mode==="vs4bet") ok = decideVsOpen(heroPos, vilPos, c.ev, effBB, c.hand).primary==="3bet";
+    if(ok){ c.basis = premiseBasis(mode, heroPos, vilPos, c.hand, c.ev, effBB); return c; }
+  }
+  /* 万一見つからない場合も、前提と矛盾する手を出さない。どの組み合わせでも
+     レンジ内に入ることが保証される手を使う：
+     vs3ベット＝2-3-4-8-Q（84ドロー。UTGの基準「2を含む低い4枚」も満たす）、
+     vs4ベット＝J-8-7-3-2（Jを切る87ドロー。バランス調整でも3ベット側で、
+     浅いBB対SBでも8ドローは3ベット圏）。 */
+  var fbHand = (mode==="vs3bet"
+    ? [[2,0],[3,1],[4,2],[8,3],[12,0]]
+    : [[11,0],[8,1],[7,2],[3,3],[2,0]]).map(function(x){ return makeCard(x[0], x[1]); });
+  var fb = {hand:fbHand, ev:evaluate(fbHand)};
+  fb.basis = premiseBasis(mode, heroPos, vilPos, fb.hand, fb.ev, effBB);
+  return fb;
+}
+/* 前提ハンドがレンジ内に入る具体的な根拠（出題文に明記する）。
+   判定関数が実際に使った入口（パット／ドロー／2枚チェンジ）で根拠を示す。
+   二重入口の優先順位は判定側と同じで、パット基準を満たす場合だけ「パット」と表示し、
+   Jローでもパット基準に届かなければドロー入口の根拠（例：87ドロー・Jを外す形）を示す。 */
+function premiseBasis(mode, heroPos, vilPos, hand, ev, effBB){
+  /* 前提根拠に「パット」と書くのは、その局面のパット基準を実際に満たす場合だけ
+     （下の各対応表の上限チェックを通った場合）。完成形であるだけでは書かない。 */
+  var d1 = ev.d1;
+  var validDraw1 = validDraw1Shape(d1, ev);
+  if(mode==="vs4bet"){
+    // decideVsOpen と同じ組み合わせ区分・上限で入口を判定する
+    var early = (vilPos==="UTG" || vilPos==="MP" || vilPos==="HJ");
+    var pat3 = early ? (patTopAtMost(ev,9) || patAtMost(ev,10,8)) : patAtMost(ev,10,10);
+    if(pat3 && isPremiumDraw(d1) && ev.patTop===10)
+      return "パット "+lowName(ev.patTop, ev.patSecond)+"（4ベットには"+drawTS(d1).ks.map(rankLabel).join("-")+"残しのプレミアムドローでコール）";
+    if(pat3) return "パット "+lowName(ev.patTop, ev.patSecond);
+    if(validDraw1 && isPremiumDraw(d1)) return "プレミアムドロー（"+drawTS(d1).ks.map(rankLabel).join("-")+"残し・SD失格の例外）";
+    var lim = (heroPos==="BB" && vilPos==="SB" && effBB>=40) ? [9,9] : [8,8]; /* 浅い（40BB未満）BB対SBでは9ドローは3ベット圏に入らない */
+    if(validDraw1 && drawAtMost(d1, lim[0], lim[1])){
+      var ts = drawTS(d1);
+      var base = lowName(ts.top, ts.second)+"ドロー（SD・FDなし）";
+      // バランス調整が効く組み合わせでは、3ベットに回る理由まで明記する
+      var balanceCat = early || !((heroPos==="SB") || (heroPos==="BB" && vilPos==="SB"));
+      if(balanceCat){
+        var disc = discardRanks(hand, d1.keep);
+        var pairBlocker = disc.some(function(r){ return d1.keep.some(function(c){ return c.r===r; }); });
+        if(pairBlocker) base += "・ブロッカーになるペアを持つ形";
+        else if(disc[0]===11) base += "・Jを外す形";
+      }
+      return base;
+    }
+    return "レンジ内ハンド";
+  }
+  // vs3bet（自分がオープンした前提）: decideOpen と同じポジション別上限で入口を判定する
+  var patOk;
+  if(heroPos==="UTG") patOk = patAtMost(ev,10,10);
+  else if(heroPos==="MP" || heroPos==="HJ") patOk = patAtMost(ev,10,10) || patAtMost(ev,11,8);
+  else patOk = patAtMost(ev,10,10) || patAtMost(ev,11,9);
+  if(patOk){
+    if(isPremiumDraw(d1) && ev.patTop>=10)
+      return "パット "+lowName(ev.patTop, ev.patSecond)+"（3ベットには"+drawTS(d1).ks.map(rankLabel).join("-")+"残しのプレミアムドローで"+(isIP(heroPos, vilPos) ? "4ベット" : "コール")+"）";
+    /* T8ロー級はオープン入口はパットだが、3ベットへの対応はTを切る
+       87ドロー級の例外になる。前提文と判定の入口が食い違って見えないよう、
+       両段階を併記する。98ロー級はオープンも3ベット対応もパット入口。 */
+    var t8Basis = vs3betT8DrawInfo(heroPos, vilPos, ev, hand);
+    if(t8Basis) return "パット "+lowName(ev.patTop, ev.patSecond)+"（3ベットにはTを切る"+lowName(8, t8Basis.info.ks[2])+"ドローで"+(t8Basis.action==="4bet" ? "4ベット" : "コール")+"）";
+    return "パット "+lowName(ev.patTop, ev.patSecond);
+  }
+  if(validDraw1){
+    var ts2 = drawTS(d1), drawOk = false;
+    if(heroPos==="UTG") drawOk = drawAtMost(d1,8,8) && ts2.ks.indexOf(2)>=0 && ts2.ks[2]<=6;
+    else if(heroPos==="MP") drawOk = drawAtMost(d1,9,6);
+    else if(heroPos==="HJ") drawOk = drawAtMost(d1,9,9);
+    else drawOk = drawAtMost(d1,10,10);
+    if(drawOk && isPremiumDraw(d1)) return "プレミアムドロー（"+ts2.ks.map(rankLabel).join("-")+"残し・SD失格の例外）";
+    if(drawOk) return lowName(ts2.top, ts2.second)+"ドロー（SD・FDなし）";
+  }
+  if((heroPos==="BTN" || heroPos==="SB") && draw2Smooth(ev)) return "8以下3枚（"+ev.d2q.ks.map(rankLabel).join("-")+"残し・2枚チェンジ）";
+  return "レンジ内ハンド";
+}
+
+var recentScores = [];
+function genScenarioOnce(){
+  /* ミックスの配分はトーナメントの実戦頻度に寄せる：ほとんどのハンドは「オープン判断」か「オープンへの対応」で決着し、
+     3ベットが返るのは自分がオープンした一部のハンドだけ、4ベットまで進むのはさらにその一部だけ。
+     オープン44% ／ vsオープン44% ／ vs3ベット8% ／ vs4ベット4%（オープン系で88%） */
+  /* 抽選重みは、プレミアム3連続回避の引き直しでvs3ベット／vs4ベットが
+     抑えられる分を補正し、出題結果が44/44/8/4%になるよう少し厚くしてある。 */
+  var modeRoll = Math.random();
+  var mode = state.mode!=="mix" ? state.mode
+    : modeRoll<0.439 ? "open"
+    : modeRoll<0.875 ? "vsopen"
+    : modeRoll<0.956 ? "vs3bet"
+    : "vs4bet";
+  var n = numPlayers();
+  var positions = activePositions(n);
+  var effBB = effStack();
+  var dealt = dealHandForMode(mode);
+  var hand = dealt.hand;
+  var ev = dealt.ev;
+  // 強いハンドが3連続で出て「偏っている」と感じないよう、プレミアム帯が続いたら引き直す
+  // （引き直しもスポット別の配牌調整を通すので、ここで強い完成ハンドが戻ることはない）
+  var attempts = 0;
+  while(attempts<3 && recentScores.length>=2 && recentScores[recentScores.length-1]>=78 && recentScores[recentScores.length-2]>=78 && ev.score>=78){
+    var nd = dealHandForMode(mode);
+    hand = nd.hand; ev = nd.ev;
+    attempts++;
+  }
+  var heroIdx, vilIdx = null, decision, actionDesc, subDesc, potBB, vilAction = null, heroPos, vilPos = null;
+
+  if(mode==="open"){
+    var cand = positions.slice(0, positions.length-1);
+    heroPos = pick(cand);
+    heroIdx = POS.indexOf(heroPos);
+    decision = decideOpen(heroPos, ev, effBB, hand);
+    var foldedBefore = positions.indexOf(heroPos);
+    if(foldedBefore===0){
+      // 卓の先頭ポジション（7人卓UTG／6人卓MP／5人卓HJ）は前にアクションした人がいないため、「まで全員フォールド」とは書かない
+      actionDesc = "あなた（"+heroPos+"）が最初にアクション";
+      subDesc = heroPos+"（"+POS_JP[heroPos]+"）は、この卓で最初にアクションするポジションです。あなたの前にアクションした人はいません。後ろには"+(positions.length-1)+"人が残っています。有効スタック "+effBB+"BB、ブラインド "+BLIND_LABEL+"、"+n+"人卓。目安の参加率は"+({UTG:"約10%",MP:"約14%",HJ:"約18%",CO:"約27%",BTN:"約40%",SB:"約40%"})[heroPos]+"です。";
+    } else {
+      actionDesc = "あなた（"+heroPos+"）まで全員フォールド";
+      subDesc = heroPos+"（"+POS_JP[heroPos]+"）から最初に入る局面。後ろには"+(positions.length-1-foldedBefore)+"人が残っています。有効スタック "+effBB+"BB、ブラインド "+BLIND_LABEL+"、"+n+"人卓。目安の参加率は"+({UTG:"約10%",MP:"約14%",HJ:"約18%",CO:"約27%",BTN:"約40%",SB:"約40%"})[heroPos]+"です。";
+    }
+    potBB = START_POT;
+  }
+  else if(mode==="vsopen"){
+    var vi = Math.floor(Math.random()*(positions.length-1));
+    vilPos = positions[vi];
+    heroPos = pick(positions.slice(vi+1));
+    vilIdx = POS.indexOf(vilPos); heroIdx = POS.indexOf(heroPos);
+    var behind = positions.length - 1 - positions.indexOf(heroPos);
+    decision = decideVsOpen(heroPos, vilPos, ev, effBB, hand);
+    var openSize = OPEN_BB;
+    var hero3 = threeBetSize(isIP(heroPos, vilPos));
+    actionDesc = vilPos+" が "+openSize+"BB にオープン";
+    subDesc = vilPos+"のオープン（"+openSize+"BB）に対して、あなたは"+heroPos+"。後ろには"+behind+"人残っています。有効スタック "+effBB+"BB、ブラインド "+BLIND_LABEL+"、"+n+"人卓。3ベットする場合の基準は "+hero3+"BB（"+(isIP(heroPos,vilPos)?"IP・約3倍":"OOP・約4倍")+"）です。";
+    potBB = START_POT + (openSize - blindPosted(vilPos));
+    vilAction = {pos:vilPos, type:"open", label:"OPEN "+openSize+"BB"};
+  }
+  else if(mode==="vs3bet"){
+    var hi = Math.floor(Math.random()*(positions.length-1));
+    heroPos = positions[hi];
+    vilPos = pick(positions.slice(hi+1));
+    heroIdx = POS.indexOf(heroPos); vilIdx = POS.indexOf(vilPos);
+    var ph3 = premiseHand("vs3bet", heroPos, vilPos, effBB);
+    hand = ph3.hand; ev = ph3.ev;
+    var openSize2 = OPEN_BB;
+    var threeSize = Math.min(effBB, threeBetSize(isIP(vilPos, heroPos)));
+    decision = decideVs3Bet(heroPos, vilPos, ev, effBB, hand, threeSize);
+    actionDesc = "あなた（"+heroPos+"）のオープンに "+vilPos+" が "+threeSize+"BB へ3ベット";
+    subDesc = "あなたが"+heroPos+"から"+openSize2+"BBにオープンし、"+vilPos+"が"+threeSize+"BBへ3ベットしてきました（"+(isIP(vilPos,heroPos)?"IP・約3倍":"OOP・約4倍")+"の基準サイズ）。有効スタック "+effBB+"BB、ブラインド "+BLIND_LABEL+"、"+n+"人卓。あなたのハンドは「"+ph3.basis+"」として"+heroPos+"のオープンレンジ内にあるため、オープンした前提の出題です。選択肢は4ベット／コール／フォールドです。";
+    potBB = START_POT + (openSize2 - blindPosted(heroPos)) + (threeSize - blindPosted(vilPos));
+    vilAction = {pos:vilPos, type:"3bet", label:"3BET "+threeSize+"BB"};
+  }
+  else { // vs4bet
+    var vi2 = Math.floor(Math.random()*(positions.length-1));
+    vilPos = positions[vi2];
+    heroPos = pick(positions.slice(vi2+1));
+    vilIdx = POS.indexOf(vilPos); heroIdx = POS.indexOf(heroPos);
+    var ph4 = premiseHand("vs4bet", heroPos, vilPos, effBB);
+    hand = ph4.hand; ev = ph4.ev;
+    decision = decideVs4Bet(heroPos, vilPos, ev, effBB, hand);
+    var openSize3 = OPEN_BB;
+    var hero3Size = Math.min(effBB, threeBetSize(isIP(heroPos, vilPos)));
+    var fourSize = effBB;
+    actionDesc = "あなたの3ベットに "+vilPos+" がほぼオールインの4ベット";
+    subDesc = vilPos+"が"+openSize3+"BBにオープンし、あなた（"+heroPos+"）が"+hero3Size+"BBへ3ベットしたところ、"+vilPos+"が"+fourSize+"BB（ほぼオールイン）へ4ベットしてきました。有効スタック "+effBB+"BB、ブラインド "+BLIND_LABEL+"、"+n+"人卓。あなたのハンドは「"+ph4.basis+"」として"+vilPos+"のオープンに対する"+heroPos+"の3ベット圏内にあるため、3ベットした前提の出題です。選択肢はコール／フォールドです。";
+    potBB = START_POT + (openSize3 - blindPosted(vilPos)) + (hero3Size - blindPosted(heroPos)) + (fourSize - openSize3);
+    vilAction = {pos:vilPos, type:"4bet", label:"4BET "+fourSize+"BB"};
+  }
+  return { mode:mode, n:n, positions:positions, effBB:effBB, hand:hand, ev:ev,
+           heroIdx:heroIdx, vilIdx:vilIdx, heroPos:heroPos, vilPos:vilPos, decision:decision,
+           actionDesc:actionDesc, subDesc:subDesc, potBB:potBB, vilAction:vilAction };
+}
+/* プレミアム帯（スコア78以上）が3連続しないようにする。前提ハンドに差し替わる
+   vs3ベット／vs4ベットでは配牌時点の引き直しだけでは防げず、vs4ベットの前提手
+   （3ベット圏）はほぼ常にプレミアム帯のため、局面ごと引き直す。ミックスでは
+   モードも引き直されるので3連続は実質起きない。単独モード指定で前提手が常に
+   プレミアム帯になる場合（vs4ベット単独など）は、試行上限で打ち切って出す。 */
+function genScenario(){
+  var prevPremium = recentScores.length>=2
+    && recentScores[recentScores.length-1]>=78
+    && recentScores[recentScores.length-2]>=78;
+  var cur = genScenarioOnce();
+  var tries = 0, maxTries = state.mode==="mix" ? 60 : 12;
+  while(prevPremium && cur.ev.score>=78 && tries<maxTries){
+    cur = genScenarioOnce();
+    tries++;
+  }
+  recentScores.push(cur.ev.score);
+  if(recentScores.length>6) recentScores.shift();
+  return cur;
+}
+
+/* ============ rendering ============ */
+/* シート図解は常に自分（ヒーロー）が真ん中の下になるよう卓を回転させる。
+   スロットは下部中央を先頭に、アクション順の進行方向（時計回り）で並べる。
+   つまり自分の次にアクションする席が左下、その次が左上……と進み、
+   自分の直前にアクションする席が右下に来る。人数ごとに左右対称の
+   スロットを用意し、ポジション名・タグ・ブラインド表示は各席に付いたまま回る。
+   dx/dy はディーラーボタンの中心位置（席の中心からのオフセット、卓の内側向き）。 */
+var SEAT_SLOTS = {
+  7: [
+    {x:50, y:81, dx:30,  dy:-36}, /* 自分：真ん中の下 */
+    {x:15,   y:65,   dx:27,  dy:-24},
+    {x:13.5, y:33,   dx:27,  dy:-20},
+    {x:38,   y:14.5, dx:30,  dy:18},
+    {x:62,   y:14.5, dx:-30, dy:18},
+    {x:86.5, y:33,   dx:-27, dy:-20},
+    {x:85,   y:65,   dx:-27, dy:-24}
+  ],
+  6: [
+    {x:50, y:81, dx:30,  dy:-36}, /* 自分：真ん中の下 */
+    {x:14,   y:62,   dx:27,  dy:-22},
+    {x:17.5, y:25.5, dx:27,  dy:-16},
+    {x:50,   y:14.5, dx:32,  dy:16},
+    {x:82.5, y:25.5, dx:-27, dy:-16},
+    {x:86,   y:62,   dx:-27, dy:-22}
+  ],
+  5: [
+    {x:50, y:81, dx:30,  dy:-36}, /* 自分：真ん中の下 */
+    {x:13.5, y:60,   dx:27,  dy:-22},
+    {x:27,   y:16.5, dx:32,  dy:14},
+    {x:73,   y:16.5, dx:-32, dy:14},
+    {x:86.5, y:60,   dx:-27, dy:-22}
+  ]
+};
+function renderTable(cur){
+  var felt = document.getElementById("felt");
+  felt.querySelectorAll(".seat,.dealer").forEach(function(e){ e.remove(); });
+  var slots = SEAT_SLOTS[cur.positions.length] || SEAT_SLOTS[7];
+  var heroSeatIdx = cur.positions.indexOf(cur.heroPos);
+  if(heroSeatIdx < 0) heroSeatIdx = 0;
+  cur.positions.forEach(function(p, posIdx){
+    /* 自分からのアクション順の距離でスロットを決める（自分=0で真ん中の下） */
+    var slot = slots[(posIdx - heroSeatIdx + cur.positions.length) % cur.positions.length];
+    var seat = document.createElement("div");
+    seat.className = "seat";
+    seat.dataset.pos = p;
+    var isHero = POS.indexOf(p)===cur.heroIdx;
+    var isVil = cur.vilIdx!==null && POS.indexOf(p)===cur.vilIdx;
+    if(isHero){ seat.className += " hero"; seat.dataset.hero = "1"; }
+    if(isVil) seat.className += " villain";
+    /* 席タグはアクション順（UTG→BB）で決める。既に降りた席はFOLD、
+       まだアクションが回っていない席は—（ブラインド席はブラインド表示）。
+       vs3ベットでは相手より後ろの席はまだ未アクション、vs4ベットでは
+       自分より後ろの席は3ベットに対して降りた後でなければ4ベットは返ってこない。 */
+    var idx = POS.indexOf(p);
+    var blindTag = (p==="SB"||p==="BB") ? '<span class="tag blindp">'+(p==="SB"?"SB 0.5BB":"BB 1＋ante1.5")+'</span>' : '<span class="tag fold">—</span>';
+    var foldTag = '<span class="tag fold">FOLD</span>';
+    var tag = "";
+    if(cur.mode==="open"){
+      if(idx < cur.heroIdx){ tag = foldTag; seat.className += " dim"; }
+      else if(!isHero || p==="SB" || p==="BB") tag = blindTag;
+    } else if(cur.mode==="vsopen"){
+      if(isVil) tag = '<span class="tag open">OPEN</span>';
+      else if(!isHero && idx<cur.heroIdx){ tag = foldTag; seat.className += " dim"; }
+      else if(!isHero || p==="SB" || p==="BB") tag = blindTag;
+    } else if(cur.mode==="vs3bet"){
+      if(isHero) tag = '<span class="tag open">OPEN</span>';
+      else if(isVil) tag = '<span class="tag r3">3-BET</span>';
+      else if(idx<cur.vilIdx){ tag = foldTag; seat.className += " dim"; }
+      else tag = blindTag;
+    } else if(cur.mode==="vs4bet"){
+      if(isVil) tag = '<span class="tag r3">4-BET</span>';
+      else if(isHero) tag = '<span class="tag open">3-BET</span>';
+      else { tag = foldTag; seat.className += " dim"; }
+    }
+    /* タグがない席（オープン／vsオープンの自分など）も高さをそろえ、全席のアバター位置を揃える */
+    if(!tag) tag = '<span class="tag fold" style="visibility:hidden">—</span>';
+    seat.style.left = slot.x+"%"; seat.style.top = slot.y+"%";
+    seat.innerHTML = '<div class="ava">'+p+'</div><div class="nm">'+(isHero?"あなた":isVil?"相手":"")+'</div><div class="stk">'+cur.effBB+' BB</div>'+tag;
+    felt.appendChild(seat);
+    if(p==="BTN"){
+      var d = document.createElement("div"); d.className="dealer"; d.textContent="D";
+      /* スロットごとに卓の内側へ寄せ、席やラベルに重ならない位置に置く。
+         デスクトップはアバターが大きい分、オフセットも少し広げる。 */
+      var dealerScale = window.matchMedia("(max-width:560px)").matches ? 1 : 1.15;
+      d.style.left = "calc("+slot.x+"% + "+(Math.round(slot.dx*dealerScale)-10)+"px)";
+      d.style.top = "calc("+slot.y+"% + "+(Math.round(slot.dy*dealerScale)-10)+"px)";
+      felt.appendChild(d);
+    }
+  });
+  document.getElementById("potAmt").textContent = cur.potBB.toFixed(1)+" BB";
+  document.getElementById("potAct").textContent = cur.mode==="open" ? "SB/BB＋アンティ" : (cur.vilAction ? cur.vilAction.label : "");
+}
+
+function renderCards(cur, reveal){
+  var box = document.getElementById("cards");
+  box.innerHTML = "";
+  var dev = displayEval(cur);
+  var keepSet = null;
+  if(reveal && dev.keep) keepSet = dev.keep;
+  var sorted = cur.hand.slice().sort(function(a,b){ return a.r-b.r; });
+  sorted.forEach(function(c){
+    var d = document.createElement("div");
+    d.className = "pcard "+c.suit.c;
+    if(reveal && keepSet){ d.className += keepSet.indexOf(c)>=0 ? " keep" : (dev.plan==="pat" ? " keep" : " discard"); }
+    d.innerHTML = '<span class="r">'+rankLabel(c.r)+'</span><span class="s">'+c.suit.s+'</span><span class="big">'+c.suit.s+'</span>';
+    box.appendChild(d);
+  });
+  var meta = document.getElementById("handMeta");
+  if(reveal){
+    meta.innerHTML = '<span class="chip gold">'+dev.typeLabel+'</span><span class="chip">スコア '+dev.score+' / 100</span>'+((dev.plan==="draw1"||dev.plan==="draw2")&&dev.target?'<span class="chip">狙い：'+lowName(dev.target)+'</span>':'')+(dev.pairChip?'<span class="chip">'+dev.pairChip+'</span>':'');
+    document.getElementById("scoreFill").style.width = dev.score+"%";
+  } else {
+    meta.innerHTML = '<span class="chip">5枚をよく見て判断してください</span>';
+    document.getElementById("scoreFill").style.width = "0%";
+  }
+}
+
+var ACTION_NAME = {fold:"フォールド", raise:"レイズ（オープン）", call:"コール", "3bet":"3ベット", "4bet":"4ベット"};
+function actionDefs(cur){
+  if(cur.mode==="open") return [ {k:"fold", label:"フォールド", cls:"fold", note:"降りる"}, {k:"raise", label:"レイズ（オープン）", cls:"raise", note:"3BBにオープン"} ];
+  if(cur.mode==="vsopen"){
+    var sz = isIP(cur.heroPos, cur.vilPos) ? "9BBへ（IP・約3倍）" : "12BBへ（OOP・約4倍）";
+    return [ {k:"fold", label:"フォールド", cls:"fold", note:"降りる"}, {k:"call", label:"コールドコール", cls:"call", note:"相手の3BBに合わせる"}, {k:"3bet", label:"3ベット", cls:"raise", note:sz} ];
+  }
+  if(cur.mode==="vs3bet") return [ {k:"fold", label:"フォールド", cls:"fold", note:"オープン分を諦める"}, {k:"call", label:"コール", cls:"call", note:"3ベットに合わせる"}, {k:"4bet", label:"4ベット", cls:"raise", note:"通常オールイン"} ];
+  return [ {k:"fold", label:"フォールド", cls:"fold", note:"3ベット分を諦める"}, {k:"call", label:"コール", cls:"call", note:"ほぼオールインにコール"} ];
+}
+
+function renderActions(cur){
+  var box = document.getElementById("actions");
+  var defs = actionDefs(cur);
+  box.className = "actions" + (defs.length===2 ? " two" : "");
+  box.innerHTML = "";
+  defs.forEach(function(d){
+    var b = document.createElement("button");
+    b.className = "act-btn "+d.cls; b.dataset.k = d.k;
+    b.innerHTML = d.label+"<small>"+d.note+"</small>";
+    b.addEventListener("click", function(){ answer(d.k, b); });
+    box.appendChild(b);
+  });
+}
+
+function newQuestion(){
+  state.answered = false;
+  var cur = genScenario();
+  state.cur = cur;
+  var modeLabel = {open:"① オープン判断", vsopen:"② vs オープン", vs3bet:"③ vs 3ベット", vs4bet:"④ vs 4ベット"}[cur.mode];
+  document.getElementById("qMode").textContent = modeLabel + " ｜ " + cur.n + "人卓";
+  document.getElementById("qStack").textContent = "有効スタック " + cur.effBB + "BB（" + stackLabel(cur.effBB) + "）";
+  document.getElementById("qBlind").textContent = "ブラインド " + BLIND_LABEL;
+  document.getElementById("qText").innerHTML = cur.actionDesc.replace(cur.heroPos, "<span class='hl'>"+cur.heroPos+"</span>") + "。あなたの判断は？";
+  document.getElementById("qSub").textContent = cur.subDesc;
+  document.getElementById("heroPosLabel").textContent = cur.heroPos;
+  document.getElementById("feedback").className = "feedback";
+  renderTable(cur); renderCards(cur, false); renderActions(cur);
+}
+
+/* ---- フィードバックの重複排除 ----
+   ハンド評価の説明・判定理由・誤答時の「なぜずれるのか」は、それぞれ独立に
+   生成されるため、同じ主張（形のクラス／圏外の理由／基準／スコア等）が
+   言い換えられて何度も出てしまう。表示直前に文単位へ分け、主張の種類ごとに
+   一意化して、フィードバック全体で同じ主張は最初の1回だけ出す。
+   誤答ボックスには、本文で既に述べた事実の繰り返しではなく、選んだ
+   アクション固有の帰結（価格・ポジション・レンジへの影響）だけが残る。
+   これは表示専用の処理で、判定ロジックには影響しない。 */
+var CLAIM_PATTERNS = [
+  ["score", /スコア/],
+  ["patClass", /完成形のクラスは|完成した[0-9TJQKA]+ローです|完成形でも[0-9TJQKA]+ロー止まり|5枚の完成形でも|完成形[0-9TJQKA]+ローは|パットは [0-9TJQKA]+ロー のナッツ級/],
+  ["patNotReach", /パット基準[^。]*(届きません|満たしません|届かない)|パット3ベット圏に届か|パットの4ベット圏[^。]*届か|パットのコール基準[^。]*(届か|外側)|コール基準はパット[^。]*外側です|パット3ベット圏に入らず|完成形は3ベット圏に届かず/],
+  ["patIn", /パットが[^。]*基準[^。]*入っています|パットが3ベット圏[^。]*入っています|パット96ロー以下はコール圏|パット97ローはレイト[^。]*コール圏|9ロー以下のパット[^。]*は4ベット圏|この局面のパット基準に入る/],
+  ["draw1Class", /1枚引きの形のクラスは|を切る[0-9TJ]+ロー?ドロー|1枚ドローが[^。]*基準/],
+  ["draw1CeilingBad", /天井は[QKA]ロー止まり|ドローとして成立しません|1枚ドローとして成立する形[^。]*ありません/],
+  ["drawIn", /ドロー[^。]*として参加圏です|1枚ドローが[^。]*基準[^。]*入っています|ロードロー（SD・FDなし）(?:は|として)[^。]*(3ベット圏|コール圏|4ベット圏)|ドローでコール圏です|ドローはコール圏です|8ロー以下のドローはコール圏|86ロードロー以下でコール圏|7ロードローのうち[^。]*4ベット圏|Jを切るドロー[^。]*3ベット圏|96ロードロー（SD・FDなし）は[^。]*コール圏|9ロードロー（SD・FDなし）はコール圏/],
+  ["drawNotReach", /崩して引くドロー形も[^。]*届きません|ドロー形も[^。]*圏に届きません|継続できる基準に届きません|継続できる強さではありません|コールできる強さではありません|継続できません|1枚引きの形ではコール圏に届かない|基準（[^。]*）を満たしません|この局面の基準に届きません/],
+  ["overallOut", /参加圏外です|参加圏外で|どちらにも入りません|どちらにも入らない|参加基準に届きません|コール圏の外側です|3ベット圏の外側です|圏（[^）]*）の外側です|基準に届いていません|参加理由になりません|参加の根拠にはなりません|この外側です|圏外である以上/],
+  ["verdictIn", /圏内に入っています|圏に入っています|この内側に入っている|コール基準の内側に入っています/],
+  ["foldVerdict", /フォールドが基準です/],
+  ["noRescue", /ドロー基準では救済されません|崩して引くドローとしては扱いません|崩して引くドローではなく|上位カードを切って引くドローとしては評価しません|ドローとしては扱いません|ドロー形としては扱いません|1枚引きの形としては扱いません|救済にはなりません|救済されません/],
+  ["premiumFact", /SD失格の例外としてプレミアムドロー|ナッツ級を引けるため/],
+  ["premiumGrade", /プレミアムドローは最上位ドロー級|プレミアムドローは86ロードロー以下と同等以上/],
+  ["sdTrapFact", /ストレートドロー（SD）があり|SDありのため|ストレートが完成するストレートドロー|ストレートが再完成する/],
+  ["sdDisqualify", /SDがある時点で|ストレートドロー（SD）があり、ドローとして失格|ストレートドロー（SD）とフラッシュドロー（FD）があり、ドローとして失格|再完成するSDがあり、ドローとして失格/],
+  ["fdTrapFact", /フラッシュドロー（FD）になっています|フラッシュドロー（FD）があり/],
+  ["fdMechanism", /同スート（[^）]*）を引くとフラッシュが完成するため|同スートを引くとフラッシュが完成/],
+  ["fdDisqualify", /FDがある時点で|フラッシュドロー（FD）があり、ドローとして失格|ストレートドロー（SD）とフラッシュドロー（FD）があり、ドローとして失格/],
+  ["flushMade", /5枚とも同じスート|5枚同スート|同じスートが揃う形/],
+  ["straightMade", /ストレートが完成しています|ストレートが完成しているため|5枚が並んだストレート|元の5枚はストレート|ストレートが完成しており/],
+  ["draw2Shape", /8以下3枚/],
+  ["draw2ExcludedHere", /コール圏に2枚チェンジは含まれません|このスポットでは2枚チェンジは参加圏に入っていません|2枚チェンジの形ですが、この局面では参加圏外|オープン圏には入りません/],
+  ["draw2OnlySpots", /2枚チェンジが参加圏に入るのはBTN\/SBだけ|8以下3枚でコールできるのは|8以下3枚が圏内なのは|3連形が圏内に入るのは|3連形の2枚チェンジが[^。]*入るのは|圏内はトップ7以下の低い連だけ|圏内に入るのはトップ[0-9]以下の低い連で/],
+  ["draw2In", /2枚チェンジ形として参加圏|2枚チェンジ[^。]*コールで参加できます|BTN\/SBのオープンでは参加圏です|参加根拠はこの2枚チェンジ形|2枚チェンジ[^。]*コール圏に入ります|2枚チェンジはBTN\/SBのみ[^。]*参加可能|8以下3枚[^。]*が参加根拠です/],
+  ["draw2RunWeak", /3連形[^。]*一段弱い|3枚連続の3連形|3連形の2枚チェンジは一段下|トップ8の3連/],
+  ["draw2NotForm", /2枚チェンジの参加形にはなりません/],
+  ["draw2Plan", /3枚を残して2枚引き/],
+  ["draw2KeepList", /残す3枚：/],
+  ["draw1Plan", /4枚を残して1枚引き/],
+  ["draw1KeepList", /残す4枚：/],
+  ["patPlan", /ドローせず立てる|完成形として扱います/],
+  ["pairBlockerFact", /ブロッカーです|ブロッカーになります|悪いアウトが減り|ブロッカー（[^。]*）があっても/],
+  ["pairIrrelevant", /ペアの有無で|ペアの有無は|ペア自体は減点ではなく|ペアがあること自体は減点理由ではありません|外す側のペアは残す3枚と重ならない/],
+  ["pairDistinct", /異なるランクが[0-9]+枚しかない|1枚引きの形が作れません/],
+  ["criteriaOpen", /参加率は約/],
+  ["criteriaOpenLabels", /パットは「[^」]*」、1枚チェンジは「[^」]*」が基準で|参加基準は「パットは/],
+  ["criteriaVsOpenTable", /組み合わせは「.*」の対応表/],
+  ["criteriaVsOpenRange", /3ベット圏はパット「/],
+  ["criteriaVs3", /自分のオープンに3ベットが返ってきた局面/],
+  ["criteriaVs3Range", /パットの4ベット圏は9ロー以下まで|パットの4ベット圏（9ロー以下）|継続できるのは9ロー以下|4ベット圏（9ロー以下のパット/],
+  ["criteriaVs4", /自分が3ベットした後に[^。]*4ベット/],
+  ["criteriaVs4Range", /コール基準はパット|コール基準は「パット|コール圏（パット/],
+  ["size3bet", /3ベットする場合はサイズが基準|基準サイズの [0-9]+BB|大きくするなら基準サイズ/],
+  ["sbNoCall", /SBからのコールは対応表にありません|SBからはコールのレンジが設定されていません/],
+  ["noCallPat", /完成形をコールで立てる選択[はも]表にありません/],
+  ["shallow9", /9ロードロー[^。]*浅い[^。]*3ベットはしません|浅いスタック[^。]*9ロードローは3ベットしません|天井が9ロー止まりのドローで/],
+  ["shallow9Dilemma", /二択になり/],
+  ["shallow9CallClose", /追加2BBでアクションを閉め|アクションを閉めてIPで1枚引く/],
+  ["shallow9Threshold", /40BB以上あれば従来どおり3ベット圏|9ドローを3ベット圏に入れるのは40BB以上/],
+  ["balanceRule", /バランス調整でコールに回す|バランス調整でも3ベットに回す|バランス調整でもJを外す形は3ベット側|コールに回すタイプです|ブロッカーになるペアがある形とJを外す形だけを3ベットに回し|ペアのブロッカー形とJを外す形だけを3ベットに回し/],
+  ["balanceCap", /コール側に強いドローを残すことで|コールレンジに強いドローが残らず/],
+  ["nutsIpContext", /あなたはIPで、パットは|ナッツ級（86ロー以下）です|IPのナッツ級パット/],
+  ["nutsFreq", /低頻度のコールも許容|頻度戦略|標準は3ベットのまま|コールは毎回ではなく|低頻度で混ぜる/],
+  ["nutsCap", /コール側にもナッツ級が混ざる|キャップされ/],
+  ["nutsWeakRemain", /弱いパットやドローを残せ|弱いハンドを残せ/],
+  ["nutsIpTrap", /IPだからこそ|トラップが機能します/],
+  ["jThin", /Jローは相手のチェンジに対して勝率/],
+  ["late97", /相手はレイト[^。]*オープンレンジが広く|パット97ローで受けられるのは相手がレイト|レイト扱い以外が相手なら96ロー以下|レイト扱いの4ベットにはパット97ローで受ける|相手がレイト扱いのため97ローまで|レイト扱い以外が相手のときの基準/],
+  ["deadOuts", /死に札になる/],
+  ["weakForm", /どれとしても成立しない弱い形|完成形として立てるパットも、参加形の2枚チェンジもない|参加形の2枚チェンジもないため/],
+  ["t8Vs3Exception", /3ベットを受けた(?:局面では例外として|[^。]*T8ロー[^。]*例外)|T8ロー[^。]*87(?:ロー)?ドローとして|例外で継続できるのはTを切る8ドロー|例外には入りません/],
+  ["draw9Vs3Fold", /9ロードローは3ベットされたら降ります|2枚チェンジハンドは3ベットされたら降ります/],
+  ["draw86Rough", /86ローより粗いため降ります/],
+  ["strongOnly", /十分強いハンドだけを/],
+  ["priceConsequence", /不利な価格とポジション|価格が合いません|オッズが合いません|大きなポットを弱い|常に先手（OOP）で戦う/],
+  ["priceFit", /価格面でも継続できる|価格が合います|コールの価格も合います/],
+  ["giveUp", /手放すことになります|取り分を手放す/],
+  ["giveCheapDraw", /安くドローを引く機会|安くドローを引かせ/],
+  ["raiseCost", /参加コストを引き上げる|高い参加コスト/],
+  ["foldTo3bet", /大きな3ベットを受けて降りる/],
+  ["strongClash", /強いレンジと正面からぶつかり|強いレンジだけが残り/],
+  ["participationRate", /参加率が目安を大きく下回り/],
+  ["stackFraction", /大半を入れるコール|大きな割合を入れている/],
+  ["actionWrong", /アクションの選択がずれています/],
+  ["acceptableLine", /許容ラインです|境界付近の判断/],
+  ["spotContext", /^相手は .*有効スタックは/]
+];
+function claimKeys(sentence, cur){
+  var keys = [];
+  CLAIM_PATTERNS.forEach(function(p){ if(p[1].test(sentence)) keys.push(p[0]); });
+  /* 「基本条件『SD・FDなし』を満たしません」は、実際に失格している側の主張として扱う */
+  if(/SD・FDなし[^。]*(満たしません|満たしていません)/.test(sentence) && cur && cur.ev){
+    if(sdTrapD1(cur.ev.d1)) keys.push("sdDisqualify");
+    if(evFdTrap(cur.ev)) keys.push("fdDisqualify");
+    if(!sdTrapD1(cur.ev.d1) && !evFdTrap(cur.ev)) keys.push("sdFdCondition");
+  }
+  /* 参加圏内であることの一般形は、入口別の主張（パット／ドロー／2枚チェンジ）と同一視する */
+  if(keys.indexOf("patIn")>=0 || keys.indexOf("drawIn")>=0 || keys.indexOf("draw2In")>=0) keys.push("verdictIn");
+  /* 「圏内なのは○○の場面だけ」と述べた時点で、この局面では圏外であることも述べたことになる */
+  if(keys.indexOf("draw2OnlySpots")>=0) keys.push("draw2ExcludedHere");
+  /* 基準の要約文に含まれる「8以下3枚」は、このハンドの形の主張ではない */
+  if(keys.indexOf("criteriaOpenLabels")>=0) keys = keys.filter(function(k){ return k!=="draw2Shape"; });
+  if(/としても、崩して引くドロー形としても届きません/.test(sentence)){ keys.push("patNotReach"); keys.push("drawNotReach"); }
+  return keys;
+}
+function dedupeFeedback(cur, desc, reasons, whyPoints, note){
+  /* スコアは見出し（ハンド評価：…（スコア○点））で既に示している */
+  var seen = {score:true, spotContext:true};
+  function dedupeUnit(text){
+    if(!text) return "";
+    var sentences = String(text).split("。").map(function(s){ return s.trim(); }).filter(function(s){ return s.length>0; });
+    var kept = [];
+    sentences.forEach(function(s){
+      var keys = claimKeys(s, cur);
+      if(!keys.length) keys = ["exact:"+s];
+      var hasNew = keys.some(function(k){ return !seen[k]; });
+      if(!hasNew) return;
+      keys.forEach(function(k){ seen[k] = true; });
+      kept.push(s);
+    });
+    if(!kept.length) return "";
+    /* 前の文が落ちた場合に接続詞だけが浮かないよう、先頭の「なお、」「しかも」を外す */
+    kept[0] = kept[0].replace(/^(なお、|しかも)/, "");
+    return kept.join("。")+"。";
+  }
+  return {
+    desc: dedupeUnit(desc),
+    reasons: (reasons||[]).map(dedupeUnit).filter(function(r){ return r.length>0; }),
+    why: (whyPoints||[]).map(dedupeUnit).filter(function(r){ return r.length>0; }),
+    note: dedupeUnit(note)
+  };
+}
+
+function answer(k, btn){
+  if(state.answered) return;
+  state.answered = true;
+  var cur = state.cur, dec = cur.decision;
+  var grade;
+  if(k === dec.primary) grade = "good";
+  else if(dec.acceptable.indexOf(k) >= 0) grade = "part";
+  else grade = "bad";
+  document.querySelectorAll(".act-btn").forEach(function(b){ b.disabled = true; if(b===btn) b.classList.add("picked"); });
+  renderCards(cur, true);
+
+  state.total++;
+  if(grade!=="bad"){ state.correct++; state.streak++; } else state.streak = 0;
+  state.best = Math.max(state.best, state.streak);
+  updateStats();
+
+  var fb = document.getElementById("feedback");
+  fb.className = "feedback show " + (grade==="good" ? "good" : grade==="part" ? "part" : "bad");
+  document.getElementById("fbTitle").textContent = grade==="good" ? "◎ 正解 — "+ACTION_NAME[dec.primary] : grade==="part" ? "○ 許容ライン — 推奨は"+ACTION_NAME[dec.primary] : "× ミス — 正解は "+ACTION_NAME[dec.primary];
+  document.getElementById("fbRec").textContent = "あなたの選択："+ACTION_NAME[k]+" ／ 推奨："+ACTION_NAME[dec.primary]+" ｜ "+cur.heroPos+" ｜ 有効"+cur.effBB+"BB";
+  var dev = displayEval(cur);
+  /* 本文解説＋誤答ボックスで同じ主張を繰り返さないよう、表示直前に一意化する */
+  var dedup = dedupeFeedback(cur, dev.desc, dec.reasons,
+    grade==="bad" ? mistakePoints(cur, k) : [],
+    grade==="part" ? borderlineNote(cur, k) : "");
+  var lis = dedup.reasons.map(function(r){ return "<li>"+r+"</li>"; }).join("");
+  var whyHtml = "";
+  if(grade==="bad" && dedup.why.length){
+    whyHtml = '<div class="fb-why"><b class="t">なぜ「'+ACTION_NAME[k]+'」がずれるのか — このハンドの場合</b><ul>'+
+      dedup.why.map(function(r){ return "<li>"+r+"</li>"; }).join("")+"</ul></div>";
+  } else if(grade==="part" && dedup.note){
+    whyHtml = '<div class="fb-why"><b class="t">惜しいポイント</b><p style="margin:0">'+dedup.note+'</p></div>';
+  }
+  document.getElementById("fbBody").innerHTML =
+    "<b>ハンド評価：</b>"+dev.typeLabel+"（スコア "+dev.score+"点）<br>"+dedup.desc+
+    "<ul>"+lis+"</ul>"+ whyHtml +
+    "<p style='margin-top:10px'><b>覚え方：</b>"+memoryTip(cur)+"</p>";
+  addHistory(cur, k, grade);
+  fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+
+/* ---- why the chosen action is wrong (hand-specific) ---- */
+function openRangeSummary(pos){
+  if(pos==="UTG") return "パットはTロー以下、1枚チェンジは8ロードロー以下（2を含む低い4枚）まで";
+  if(pos==="MP") return "パットはTロー以下（J8の弱い形まで）、1枚チェンジは96ロードロー以下まで";
+  if(pos==="HJ") return "パットはTロー以下（J8の弱い形まで）、1枚チェンジは9ロードロー以下まで";
+  if(pos==="CO") return "パットはJ9ロー以下、1枚チェンジはTロードロー以下まで";
+  return "パットはJ9ロー以下、1枚チェンジはTロードロー以下、2枚チェンジはバラけた8以下3枚まで（3連形は一段下）";
+}
+function handFacts(cur, chosen){
+  var ev = cur.ev, facts = [];
+  var entry = cur.decision ? cur.decision.entry : null;
+  var isFold = !!(cur.decision && cur.decision.primary==="fold");
+  if(ev.patValid && ev.patTop<=11) facts.push("完成形のクラスは "+lowName(ev.patTop, ev.patSecond)+" です（2番目のカードは "+rankLabel(ev.patSecond)+"）");
+  else if(ev.patValid) facts.push(patFact(ev));
+  else if(ev.straightPat) facts.push("5枚が並んだストレートの形で、パットとしては使えません");
+  /* 事実は判定の入口にそろえる。パット入口で参加する手にドロー形の話は出さず、
+     2枚チェンジ入口の手では1枚引き形が圏外であることとセットで示す。 */
+  if(entry==="draw2" && ev.qualifiedD2){
+    facts.push(ev.qualifiedD2.ks.map(rankLabel).join("-")+"残しの8以下3枚（2枚チェンジ）が参加根拠です。1枚引きの形ではこの局面の基準に届きません");
+    if(evFdTrap(ev)) facts.push(trapDisqualifyNote(evFdTrap(ev)));
+  } else if(entry==="draw1" && isPremiumDraw(ev.d1)){
+    facts.push(premiumDrawNote(ev.d1));
+  } else if(entry==="draw1" && curVs3betT8DrawInfo(cur)){
+    var t8Fact = curVs3betT8DrawInfo(cur), tsFact = drawTS(ev.d1);
+    facts.push("Tを切る"+lowName(tsFact.top, tsFact.second)+"ドロー（SD・FDなし）が参加根拠です。3ベットを受けた"+lowName(ev.patTop, ev.patSecond)+"の例外で、"+(t8Fact.action==="4bet" ? "IPのため4ベットします" : "OOPのためコールで受けます"));
+  } else if(ev.d1 && !isStrongPat(ev) && entry!=="pat"){
+    facts.push(draw1Fact(ev, "facts"));
+  }
+  if(isFold && isWeakMade(ev)) facts.push("完成形としても、崩して引くドロー形としても、この局面の基準に届きません");
+  if(ev.plan==="draw2" && ev.d2 && entry!=="draw2"){
+    if(isFold) facts.push(displayEval(cur, false).desc);
+    else if(entry!=="pat" && entry!=="draw1") facts.push("3枚残しの2枚チェンジ（8以下3枚）が最善という形です");
+  }
+  if(ev.plan==="trash" && !ev.patValid && !ev.d1) facts.push("パット・1枚ドロー・2枚チェンジのどれとしても成立しない弱い形です");
+  if(ev.d2q && !isStrongPat(ev) && ev.plan!=="draw2" && entry!=="draw2" && entry!=="draw1" && entry!=="pat"){
+    var d2Primary = cur.decision ? cur.decision.primary : null;
+    if(draw2InRangeSpot(cur.mode, cur.heroPos, cur.vilPos) && d2Primary==="fold"){
+      /* 圏内スポットでも推奨がフォールドなら、残せる形を参加できる形のように書かない */
+      facts.push("8以下3枚（"+ev.d2q.ks.map(rankLabel).join("-")+"）の形もありますが、この局面では参加圏外です。参加の根拠にはなりません"+(draw2Run(ev) ? "。しかも"+draw2RunNote(ev) : ""));
+    } else if(draw2InRangeSpot(cur.mode, cur.heroPos, cur.vilPos) && d2Primary==="call"){
+      /* 2枚チェンジが実際に判断にかかるスポット（オープンBTN/SB、BB対CO/BTN/SB）でのみ残し方に触れる */
+      if(draw2Run(ev)){
+        facts.push("2枚チェンジなら "+ev.d2q.ks.map(rankLabel).join("-")+" を残す形もありますが、"+draw2RunNote(ev));
+        var deadOuts = [];
+        cur.hand.forEach(function(c){
+          if(ev.d2q.ks.indexOf(c.r)<0 && c.r<=8 && deadOuts.indexOf(c.r)<0) deadOuts.push(c.r);
+        });
+        if(deadOuts.length) facts.push("しかも外す "+deadOuts.map(rankLabel).join("・")+" はこのドローのアウツそのもので、死に札になる分、完成率は通常の "+ev.d2q.ks.map(rankLabel).join("-")+" 残しよりさらに下がります");
+      }
+      else facts.push("2枚チェンジなら "+ev.d2q.ks.map(rankLabel).join("-")+" を残す形（8以下3枚・バラけた低い3枚）もあります");
+    } else if((cur.mode==="open" || cur.mode==="vsopen") && !draw2InRangeSpot(cur.mode, cur.heroPos, cur.vilPos) && d2Primary==="fold" && chosen && chosen!=="fold"){
+      /* 圏外スポットで参加を選んだ場合だけ、「残せる形がある＝参加できる」ではないことを明記する */
+      facts.push("8以下3枚（"+ev.d2q.ks.map(rankLabel).join("-")+"）の形もありますが、このスポットでは2枚チェンジは参加圏に入っていません（8以下3枚が圏内なのは、オープンならBTN/SB、オープンへのコールならBB対CO/BTN/SBの場面だけです）。参加の根拠にはなりません"+(draw2Run(ev) ? "。しかも"+draw2RunNote(ev) : ""));
+    }
+    /* それ以外（パット／1枚ドローで決まるハンドなど）では、崩して2枚引く形には触れない */
+  }
+  if(ev.hasPair && ev.pairFact){
+    if(cur.decision && cur.decision.primary==="fold" && ev.distinctCount>3)
+      facts.push(ev.blockerRanks && ev.blockerRanks.length
+        ? "ペアのブロッカー（"+ev.blockerRanks.map(rankLabel).join("・")+"）があっても、この局面の基準には届きません"
+        : "ペアの有無でこの局面の結論は変わりません");
+    else facts.push(ev.pairFact);
+  }
+  if(ev.flush) facts.push("同じスートが揃う形で、2-7では不利になります");
+  facts.push("ハンドスコアは目安で "+displayEval(cur).score+" 点です");
+  return facts;
+}
+function shortfalls(cur){
+  var ev = cur.ev, out = [];
+  var t8TrapS = cur.mode==="vs3bet" ? t8PatDrawInfo(cur.hand, ev) : null;
+  if(t8TrapS && !t8TrapS.clean) out.push(t8TrapS.trapNote+"。そのためT8ローの例外には入りません");
+  if(!isStrongPat(ev) && sdTrapD1(ev.d1)) out.push(sdDisqualifyNote(ev.d1)+"。「SD・FDなし」という基本条件を満たしていません");
+  if(!isStrongPat(ev) && evFdTrap(ev)) out.push(trapDisqualifyNote(evFdTrap(ev))+"。「SD・FDなし」という基本条件を満たしていません");
+  /* ペア自体は短所ではない（プレイハンドではブロッカー、トラッシュでは無関係）。
+     短所として挙げるのは、重なりで異なるランクが足りず残せる形が作れない場合だけ。 */
+  if(ev.hasPair && ev.distinctCount<=3) out.push("重なったランクが多く異なるランクが"+ev.distinctCount+"枚しかないため、1枚引きの形が作れません（ペア自体の減点ではなく、形自体が作れないことが理由です）");
+  if(ev.patValid && ev.patTop>=12) out.push("完成形でも "+rankLabel(ev.patTop)+" ロー止まりで、どのポジションのパット基準にも参加基準にも届きません");
+  /* 2枚チェンジが圏内なスポットの説明は、オープン／vsオープンの局面だけ。
+     vs3ベット／vs4ベットで降りる理由は価格と継続基準であり、この説明は文脈に合わない。 */
+  if((cur.mode==="open" || cur.mode==="vsopen") && ev.plan==="draw2" && !draw2Run(ev)) out.push("2枚チェンジの形ですが、この局面では参加圏外です（8以下3枚が圏内なのは、オープンならBTN/SB、オープンへのコールならBB対CO/BTN/SBの場面だけです）");
+  if(!isStrongPat(ev) && draw2Run(ev) && draw2InRangeSpot(cur.mode, cur.heroPos, cur.vilPos)) out.push("8以下3枚の形は"+draw2RunNote(ev)+"。圏内に入るのはトップ7以下の低い連で、BBがSBオープンにコールする場面だけです");
+  return out;
+}
+function mistakePoints(cur, chosen){
+  var dec = cur.decision, correct = dec.primary, ev = cur.ev;
+  var pts = [];
+  handFacts(cur, chosen).forEach(function(f){ pts.push(f); });
+  var sf = shortfalls(cur);
+  if(cur.mode==="open"){
+    if(chosen==="fold" && correct==="raise"){
+      pts.push(cur.heroPos+" の参加基準は「"+openRangeSummary(cur.heroPos)+"」。あなたのハンドはこの内側に入っているので、フォールドは基準内ハンドを手放すことになります");
+      pts.push("基準内を降り続けると参加率が目安を大きく下回り、取れるポットを取り逃がします");
+    } else if(chosen==="raise" && correct==="fold"){
+      sf.forEach(function(s){ pts.push(s); });
+      pts.push(cur.heroPos+" の参加基準は「"+openRangeSummary(cur.heroPos)+"」で、あなたのハンドはこの外側です");
+      pts.push("基準外で参加すると、後ろのプレイヤーから大きな3ベットを受けて降りる場面が増えます。有効スタック "+cur.effBB+"BB では、その損失が積み重なりやすい形です");
+    }
+  }
+  if(cur.mode==="vsopen"){
+    var vsSize = threeBetSize(isIP(cur.heroPos, cur.vilPos));
+    if(chosen==="call" && correct==="3bet"){
+      pts.push(cur.vilPos+" のオープンに対して、あなたのハンドは3ベット圏に入っています。コールで止めると相手に安くドローを引く機会を与え、完成ハンドの取り分を減らしてしまいます");
+      pts.push("ここは基準サイズの "+vsSize+"BB（"+(isIP(cur.heroPos, cur.vilPos)?"IP・オープンの約3倍":"OOP・オープンの約4倍")+"）まで上げて、相手の参加コストを引き上げる場面です");
+    } else if(chosen==="call" && correct==="fold"){
+      sf.forEach(function(s){ pts.push(s); });
+      if(cur.heroPos==="SB" && (cur.vilPos==="CO" || cur.vilPos==="BTN")) pts.push("CO/BTNのオープンに対して、SBからはコールのレンジが設定されていません。コールするとドロー後も常に先手（OOP）で戦うことになり、不利が固定されます");
+      else pts.push(cur.vilPos+" のオープンに対する "+cur.heroPos+" のコール圏の外側です。コールしても、ドロー後に不利な価格とポジションで戦うことになります");
+      /* 浅いスタックでも、シングルオープンへのコール価格（BBは追加2BB、他は3BB）自体は
+         合わない理由にならない。圏外の手がずれる理由は形がコール圏に届かないことだけ。 */
+    } else if(chosen==="3bet" && correct==="call"){
+      if(cur.heroPos==="BB" && cur.vilPos==="SB" && cur.effBB<40 && ev.d1 && !ev.d1.straightRisk && !ev.d1.fd && drawTS(ev.d1).top===9){
+        pts.push("浅いスタック（有効 "+cur.effBB+"BB、40BB未満）では、SB相手でも9ロードローは3ベットしません。天井が9ロー止まりのドローで "+vsSize+"BB まで上げると、4ベットオールインが返ってきたときに「"+vsSize+"BBを捨てて降りる」か「9ロー狙いでコールオフする」かの二択になり、どちらも割に合いません");
+        pts.push("コールなら追加2BBでアクションを閉められ、IPで1枚引けます。9ドローを3ベット圏に入れるのは40BB以上のときだけです");
+      }
+      else if(dec.entry==="draw2") pts.push("この手の参加根拠は8以下3枚の2枚チェンジ形で、コール圏の形です。2枚引く形は完成率が低く、3ベットまで大きくすると相手の4ベットに対して降りざるを得ない場面が増えます。安くコールして2枚引くのが合っています");
+      else if(ev.d1 && !ev.d1.straightRisk && !ev.d1.fd && drawTS(ev.d1).top===8) pts.push("この8ロードローは、バランス調整でコールに回すタイプです。ブロッカーになるペアがある形とJを外す形だけを3ベットに回し、それ以外まで大きくすると、コールレンジに強いドローが残らず、相手にこちらのコールを攻めやすくなります");
+      else if(ev.d1 && !ev.d1.straightRisk && !ev.d1.fd) pts.push("このドローはコール圏の形で、3ベット圏（8ロードロー級）には届きません。3ベットまで大きくすると相手の4ベットに対して降りざるを得ない場面が増え、安くドローを見る利点も失います");
+      else pts.push("あなたのハンドはコール圏の形です。3ベットまで大きくすると、相手の4ベットに対して降りざるを得ない場面が増え、安くドローを見る利点も失います");
+    } else if(chosen==="3bet" && correct==="fold"){
+      sf.forEach(function(s){ pts.push(s); });
+      if(isStrongPat(ev)) pts.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、Tロー以下の完成形は崩して引くドローとしては扱いません。この組み合わせのパット3ベット圏の外側です。ここで大きくすると、相手の強いレンジと正面からぶつかり、4ベットされれば降りるしかなくなります");
+      else if(isWeakMade(ev)) pts.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパット3ベット圏に届かず、崩して引くドロー形も3ベット／コール圏に届きません。ここで大きくすると、相手の強いレンジと正面からぶつかり、4ベットされれば降りるしかなくなります");
+      else pts.push("3ベット圏（強いパットと、SD・FDのない8ロードロー級が中心）の外側です。ここで大きくすると、相手の強いレンジと正面からぶつかり、4ベットされれば降りるしかなくなります");
+    } else if(chosen==="fold" && correct!=="fold"){
+      pts.push(cur.vilPos+" のオープンに対して、あなたのハンドは "+ACTION_NAME[correct]+" の圏内に入っています。フォールドは取れる取り分やドローのエクイティを手放すことになります");
+      pts.push("ポジションは "+cur.heroPos+"、有効スタックは "+cur.effBB+"BB で、価格面でも継続できる条件がそろっています");
+    }
+  }
+  if(cur.mode==="vs3bet"){
+    var threeSize = Math.min(cur.effBB, threeBetSize(isIP(cur.vilPos, cur.heroPos)));
+    var t8Mistake = curVs3betT8DrawInfo(cur);
+    if(chosen==="call" && correct==="fold"){
+      sf.forEach(function(s){ pts.push(s); });
+      var t8TrapM = t8PatDrawInfo(cur.hand, ev);
+      if(t8TrapM && !t8TrapM.clean) pts.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、例外で継続できるのはTを切る8ドローがSD・FDなしの場合だけです。この形はその条件を満たさないため、完成形で継続できる9ロー以下にも届かず、価格が合いません");
+      else if(isStrongPat(ev)) pts.push("完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"で、Tロー以下の完成形は崩して引くドローとしては扱いません。完成形で継続できるのは9ロー以下（4ベット圏）までで、このクラスは3ベットに対して価格が合いません");
+      else if(isWeakMade(ev)) pts.push("完成形"+lowName(ev.patTop, ev.patSecond)+"はパットの4ベット圏（9ロー以下）に届かず、崩して引くドロー形も継続基準（8ロー以下・SD・FDなし）に届きません。このクラスは3ベットに対して価格が合いません");
+      else pts.push("相手の3ベットは "+threeSize+"BB と大きく、9ロードローや2枚チェンジではコールするオッズが合いません。コールしても、大きなポットを弱い形のままドロー後に戦うことになります");
+      pts.push("有効スタック "+cur.effBB+"BB に対して既に大きな割合を入れている局面で、弱いドローへの追加投資は損失を広げやすい選択です");
+    } else if(chosen==="call" && correct==="4bet"){
+      if(isPremiumDraw(ev.d1)) pts.push("IPではプレミアムドローを4ベットするのが線引きです。コールで止めると相手に安くドローを引かせて取り分を減らします。ここは4ベット（通常オールイン）で圧力をかける場面です");
+      else if(t8Mistake) pts.push("IPではT8ローを87ドローとして4ベットするのが線引きです。コールで止めると相手に安くドローを引かせて取り分を減らします。ここは4ベット（通常オールイン）で圧力をかける場面です");
+      else if(dec.entry==="pat") pts.push("9ロー以下のパットをコールで止めると、相手に安くドローを引かせて取り分を減らします。ここは4ベット（通常オールイン）で圧力をかけ、相手に高い参加コストを払わせる場面です");
+      else pts.push("このドローは4ベット圏の形です。コールで止めると相手に安くドローを引かせて取り分を減らします。ここは4ベット（通常オールイン）で圧力をかける場面です");
+    } else if(chosen==="4bet" && correct==="call"){
+      if(isPremiumDraw(ev.d1)) pts.push("OOPではプレミアムドローでもコールで受けるのが線引きです。4ベットまで大きくすると相手の強いレンジだけが残りやすく、ドロー後にOOPでアクションする余地も失います。コールで価格を抑えてナッツ級を引くのが合っています");
+      else if(t8Mistake) pts.push("OOPではT8ローを87ドローとしてコールで受けるのが線引きです。4ベットまで大きくすると相手の強いレンジだけが残りやすく、ドロー後にOOPでアクションする余地も失います。コールで価格を抑えてドローを見るのが合っています");
+      else pts.push("SD・FDのない8ロー以下のドローはコール圏です。4ベットまで大きくすると相手の強いレンジだけが残りやすく、ドロー後にアクションする余地も失います。コールで価格を抑えてドローを見るのが合っています");
+    } else if(chosen==="4bet" && correct==="fold"){
+      sf.forEach(function(s){ pts.push(s); });
+      pts.push("4ベット圏（9ロー以下のパット＝97ロー・98ローを含む、IPでJまたはTを含む8ロードロー、一部の強い7ドロー）の外側です。4ベットは通常オールイン級のサイズになるため、基準外のハンドで打つと大きな損失に直結します");
+    } else if(chosen==="fold" && correct!=="fold"){
+      if(isPremiumDraw(ev.d1)) pts.push("プレミアムドローは最上位ドロー級で、"+(correct==="4bet" ? "IPのため4ベット" : "OOPのためコール")+"するのが線引きです。フォールドはナッツ級を引けるエクイティを手放すことになります");
+      else if(t8Mistake) pts.push("T8ローは87ドローとして"+(t8Mistake.action==="4bet" ? "IPのため4ベット" : "OOPのためコール")+"するのが線引きです。フォールドは価格の合う8ドローのエクイティを手放すことになります");
+      else pts.push("あなたのハンドは "+ACTION_NAME[correct]+" の圏内に入っています。3ベットの "+threeSize+"BB は大きいですが、この強さなら価格が合います。フォールドは強いハンドを手放すことになります");
+    }
+  }
+  if(cur.mode==="vs4bet"){
+    var lateVil2 = isLatePos(cur.vilPos);
+    if(chosen==="call" && correct==="fold"){
+      sf.forEach(function(s){ pts.push(s); });
+      pts.push("相手の4ベットはほぼオールインで、コール基準は「パット"+(lateVil2 ? "97" : "96")+"ロー以下"+(lateVil2 ? "（相手がレイト扱いのため97ローまで）" : "")+"」「SD・FDのない86ロードロー以下」と非常に狭いです。あなたのハンドはこの基準に届いていません"+(isStrongPat(ev) ? "。完成形のクラスは"+lowName(ev.patTop, ev.patSecond)+"であり、Tロー以下の完成形は崩して引くドローとしては扱わないため、ドロー基準では救済されません" : isWeakMade(ev) ? "。完成形"+lowName(ev.patTop, ev.patSecond)+"としても、崩して引くドロー形としても届きません" : ""));
+      pts.push("有効スタック "+cur.effBB+"BB の大半を入れるコールになるため、基準に届かないハンドでは価格がまったく合いません");
+    } else if(chosen==="fold" && correct==="call"){
+      if(lateVil2 && ev.patValid && ev.patTop===9 && ev.patSecond===7)
+        pts.push("相手はレイト扱い（"+cur.vilPos+"）でオープンレンジが広く、4ベットレンジにもドローやT・Jローのパットが混ざります。パット97ローはレイト扱いの4ベットにはコールで受けるのが基準で、レイト扱い以外が相手のときの基準（96ロー以下）をそのまま当てはめると降りすぎになります。既に大きなポットができあがっていて、コールの価格も合います");
+      else
+        pts.push("あなたのハンドはコール基準の内側に入っています。既に大きなポットができあがっていて、この強さならコールの価格が合います。フォールドは取れる取り分を手放すことになります");
+    }
+  }
+  return pts;
+}
+function borderlineNote(cur, chosen){
+  var dec = cur.decision;
+  if(cur.mode==="vsopen" && chosen==="call" && dec.primary==="3bet" && isIP(cur.heroPos, cur.vilPos) && isNutsPat(cur.ev)){
+    return "OOPや、86ロー以下のナッツ級に届かないパットではこの許容はなく、3ベットすべきです。";
+  }
+  return "あなたの選択（"+ACTION_NAME[chosen]+"）は境界付近の判断で、大きくは外れていません。ただし推奨の "+ACTION_NAME[dec.primary]+" の方が、上の理由のとおりレンジのバランスと価格の両面でわずかに優ります。ハンドの内訳（パット／ドローの強さとSD・FDの有無）で見ると、推奨側に寄せる形です。";
+}
+
+function memoryTip(cur){
+  if(cur.mode==="open") return "オープンはポジション別の参加率が物差しです。UTG約10%（Tロー以下／8ロードロー級のみ）からBTN/SB約40%（J9ロー以下／Tロードロー／バラけた8以下3枚）まで、ポジションで大きく広がります。1枚チェンジは「SD・FDなし」が基本条件で、2を含む6以下4枚のプレミアムドローだけSD失格の例外です（UTG含む全ポジションでオープン、FDは失格）。";
+  if(cur.mode==="vsopen") return "相手と自分の組み合わせで表を引きます。1枚ドローはSD・FDなしが条件で、残し4枚が同スート（FD）の形は同スートを引くとフラッシュが完成してアウトが使えないため失格です。完成形は二重入口で見ます。Tロー以下は崩さずパットの3ベット圏（アーリー相手は9ロー以下＝97ロー・98ローを含む／T8ロー以下、それ以外はTロー以下）で判定し、Jローはパット圏に届かなくてもドロー基準に一致すればドローとして参加します（例：J-8-7-3-2は87ドローで3ベット、2-5-7-T-Jは2-5-7残しの2枚チェンジでBBコール）。8ロードローは全部3ベットにせず、ペアのブロッカー形とJを外す形だけ3ベット、残りはコールに回してバランスを取ります。CO/BTNのオープンに対してSBからはコールなしです（アーリー相手は96ドローのコールがあります）。BB対SBの9ロードローは、浅いスタック（40BB未満）では3ベットせずコールに回します（4ベットオールインへの二択を避けるため）。例外はIPのナッツ級パット（86ロー以下）だけで、標準は3ベットのまま、低頻度のコールも許容します。2を含む6以下4枚のプレミアムドローはSD失格の例外で、バランス調整でコールに回さず常に3ベット級です（FDは失格）。2枚チェンジはバラけた8以下3枚が本線で、3連形はトップ7以下の低い連がBB対SBのときだけ圏内です。";
+  if(cur.mode==="vs3bet") return "3ベットへの対応は3択です。9ロー以下のパット（97ロー・98ローを含む）、IPでJまたはTを含む8ロードロー（SD・FDなし）、一部の強い7ドローは4ベット（通常オールイン）、SD・FDがない8ロー以下のドローはコール、9ロードローと2枚チェンジはフォールド。原則Tロー以下の完成形は崩しませんが、例外としてT8ロー級は87ドロー（SD・FDなし）としてOOPならコール、IPなら4ベットします。98ロー級はパットで4ベットです。Jローは8ロードロー以下（SD・FDなし）の形なら崩して参加でき、IPでJを含む形は4ベット、OOPではコールです。2を含む6以下4枚のプレミアムドローはSD失格の例外で最上位ドロー級として、OOPならコール、IPなら4ベットします（FDは失格）。NLの大きな3ベットサイズがこの線引きを作ります。";
+  return "4ベット（ほぼオールイン）へのコールは、パット96ロー以下（相手がレイト扱い＝CO／BTN／SBなら97ローまで）／SD・FDがない86ロードロー以下が基準です。97ロー・98ロー・T8ローのようなTロー以下の完成形は9やTを切るドローではなく完成形のクラスで判定し、レイト扱いの4ベットにはパット97ローで受けますが、98ロー以上はIPでも崩さず降ります（2を含む6以下4枚残しのプレミアムドローになるTロー級だけは例外です）。Jローだけは86ロードロー以下（SD・FDなし）の形ならドローとしてコールできます。2を含む6以下4枚のプレミアムドローはSD失格の例外で、86ロードロー以下と同等以上の最上位ドロー級としてコールします（FDは失格）。それ以外は素直に降りるのが基準です。";
+}
+
+function updateStats(){
+  document.getElementById("stTotal").textContent = state.total;
+  document.getElementById("stAcc").textContent = state.total ? Math.round(state.correct/state.total*100)+"%" : "—";
+  document.getElementById("stStreak").innerHTML = state.streak+"<em> 問</em>";
+  var acc = state.total ? state.correct/state.total : 0;
+  // ランクは十分な回答数（サンプル）が貯まってから判定する。数問の正解だけでは上がらない。
+  // レグ級＝100問以上で正解率90%以上／上級者＝60問以上で80%以上／中級者＝30問以上で65%以上／修行中＝10問以上
+  var rank = "見習い";
+  if(state.total>=100 && acc>=0.9) rank = "レグ級 🏆";
+  else if(state.total>=60 && acc>=0.8) rank = "上級者";
+  else if(state.total>=30 && acc>=0.65) rank = "中級者";
+  else if(state.total>=10) rank = "修行中";
+  document.getElementById("stRank").textContent = rank;
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]; }); }
+function renderHistory(){
+  var list = document.getElementById("histList");
+  if(!state.history.length){
+    list.innerHTML = '<p class="empty-note">まだ回答がありません。上の問題に答えると、ここに判断ログが残ります。下の「成績をファイルに保存」から端末に残せます。</p>';
+    return;
+  }
+  list.innerHTML = "";
+  state.history.slice(0,12).forEach(function(h){
+    var div = document.createElement("div"); div.className = "hist-item";
+    var handStr = h.cur.hand.slice().sort(function(a,b){return a.r-b.r;}).map(function(c){ return rankLabel(c.r)+c.suit.s; }).join(" ");
+    div.innerHTML = '<span class="res '+(h.grade==="good"?"ok":h.grade==="part"?"mid":"ng")+'">'+(h.grade==="good"?"◎":h.grade==="part"?"○":"×")+'</span>'+
+      '<span><b>'+handStr+'</b> <span class="meta">('+escapeHtml(displayEval(h.cur).typeLabel)+' / '+displayEval(h.cur).score+'点)</span></span>'+
+      '<span class="meta">'+({open:"オープン判断",vsopen:"vsオープン",vs3bet:"vs3ベット",vs4bet:"vs4ベット"})[h.cur.mode]+' ｜ '+h.cur.heroPos+' ｜ '+h.cur.effBB+'BB ｜ あなた：'+ACTION_NAME[h.k]+' → 推奨：'+ACTION_NAME[h.cur.decision.primary]+'</span>';
+    list.appendChild(div);
+  });
+}
+function addHistory(cur, k, grade){
+  state.history.unshift({cur:cur, k:k, grade:grade});
+  renderHistory();
+}
+
+/* ---- distribution & score files ---- */
+function showDataMsg(msg, ok){
+  var el = document.getElementById("dataMsg");
+  el.textContent = msg;
+  el.className = "data-msg show " + (ok ? "ok" : "err");
+}
+function downloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function dateStamp(){
+  var d = new Date();
+  function z(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
+}
+function downloadAppFile(){
+  var clone = document.documentElement.cloneNode(true);
+  function setText(sel, txt){ var e = clone.querySelector(sel); if(e) e.textContent = txt; }
+  setText("#stTotal", "0"); setText("#stAcc", "—"); setText("#stRank", "見習い");
+  var streak = clone.querySelector("#stStreak"); if(streak) streak.innerHTML = '0<em> 問</em>';
+  var hist = clone.querySelector("#histList");
+  if(hist) hist.innerHTML = '<p class="empty-note">まだ回答がありません。上の問題に答えると、ここに判断ログが残ります。下の「成績をファイルに保存」から端末に残せます。</p>';
+  var fb = clone.querySelector("#feedback"); if(fb) fb.className = "feedback";
+  var msg = clone.querySelector("#dataMsg"); if(msg){ msg.className = "data-msg"; msg.textContent = ""; }
+  var rb = clone.querySelector("#resetBox"); if(rb) rb.hidden = true;
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  downloadBlob(new Blob([html], {type:"text/html;charset=utf-8"}), "nl2-7sd-trainer.html");
+  showDataMsg("トレーナーのHTMLファイルを保存しました。このファイルを送れば、受け取った人もブラウザで開いて使えます。", true);
+}
+function serializeScores(){
+  return {
+    app: "nl2-7sd-trainer", kind: "scores", version: 1,
+    exportedAt: new Date().toISOString(),
+    stats: { total: state.total, correct: state.correct, streak: state.streak, best: state.best },
+    history: state.history.map(function(h){
+      return {
+        mode: h.cur.mode, heroPos: h.cur.heroPos, vilPos: h.cur.vilPos || null, effBB: h.cur.effBB,
+        chosen: h.k, grade: h.grade, recommended: h.cur.decision.primary,
+        typeLabel: displayEval(h.cur).typeLabel, score: displayEval(h.cur).score,
+        hand: h.cur.hand.map(function(c){ return { r: c.r, s: c.suit.s }; })
+      };
+    })
+  };
+}
+function exportScores(){
+  if(!state.total){ showDataMsg("まだ回答がありません。1問以上答えてから保存してください。", false); return; }
+  var data = serializeScores();
+  downloadBlob(new Blob([JSON.stringify(data, null, 2)], {type:"application/json;charset=utf-8"}), "nl2-7sd-scores-"+dateStamp()+".json");
+  showDataMsg("成績ファイルを保存しました（回答 "+state.total+" 問）。端末に残しておき、次回「成績ファイルを読み込む」で選ぶと復元できます。", true);
+}
+function importScores(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result||""));
+      if(!data || data.app!=="nl2-7sd-trainer" || !data.stats || !Array.isArray(data.history)) throw new Error("format");
+      state.total = Number(data.stats.total)||0;
+      state.correct = Number(data.stats.correct)||0;
+      state.streak = Number(data.stats.streak)||0;
+      state.best = Number(data.stats.best)||0;
+      var SUIT_OK = ["♠","♥","♦","♣"];
+      var TYPE_OK = ["パットハンド（ドロー不要）","ワンカード・ドロー","プレミアム・ワンカード・ドロー（ナッツドロー）","ツーカード・ドロー","弱いハンド","参加圏外のハンド"];
+      var ACT_OK = ["fold","raise","call","3bet","4bet"];
+      var MODE_OK = ["open","vsopen","vs3bet","vs4bet"];
+      state.history = data.history.map(function(h){
+        var hand = (h.hand||[]).slice(0,5).map(function(c){
+          var sym = SUIT_OK.indexOf(c.s)>=0 ? c.s : "♠";
+          var r = Number(c.r); if(!(r>=2 && r<=14)) r = 2;
+          return { r: r, suit: { s: sym, c: (sym==="♥"||sym==="♦") ? "red" : "black" } };
+        });
+        return { k: ACT_OK.indexOf(h.chosen)>=0 ? h.chosen : "fold",
+                 grade: ["good","part","bad"].indexOf(h.grade)>=0 ? h.grade : "bad",
+                 cur: {
+          mode: MODE_OK.indexOf(h.mode)>=0 ? h.mode : "open",
+          heroPos: POS.indexOf(h.heroPos)>=0 ? h.heroPos : "BTN",
+          vilPos: POS.indexOf(h.vilPos)>=0 ? h.vilPos : null,
+          effBB: Number(h.effBB)||100,
+          hand: hand,
+          ev: { typeLabel: TYPE_OK.indexOf(h.typeLabel)>=0 ? h.typeLabel : "弱いハンド", score: Number(h.score)||0 },
+          decision: { primary: ACT_OK.indexOf(h.recommended)>=0 ? h.recommended : "fold" }
+        }};
+      });
+      updateStats(); renderHistory();
+      showDataMsg("成績を読み込みました（回答 "+state.total+" 問、正解率 "+(state.total?Math.round(state.correct/state.total*100):0)+"%）。このまま練習を続けると、読み込んだ成績に加算されます。", true);
+    }catch(e){
+      showDataMsg("読み込めませんでした。このトレーナーの「成績をファイルに保存」で作ったJSONファイルを選んでください。", false);
+    }
+  };
+  reader.onerror = function(){ showDataMsg("ファイルの読み取りに失敗しました。もう一度お試しください。", false); };
+  reader.readAsText(file);
+}
+
+/* controls */
+document.getElementById("modeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  this.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+  b.classList.add("on"); state.mode = b.dataset.mode; newQuestion();
+});
+document.getElementById("stackSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  this.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+  b.classList.add("on"); state.stack = b.dataset.stack; newQuestion();
+});
+document.getElementById("playerSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  this.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+  b.classList.add("on"); state.players = b.dataset.players; newQuestion();
+});
+document.getElementById("nextBtn").addEventListener("click", function(){
+  newQuestion();
+  document.querySelector(".table-card").scrollIntoView({behavior:"smooth", block:"start"});
+});
+document.getElementById("dlAppBtn").addEventListener("click", downloadAppFile);
+document.getElementById("exportBtn").addEventListener("click", exportScores);
+document.getElementById("importBtn").addEventListener("click", function(){
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", function(){
+  if(this.files && this.files[0]) importScores(this.files[0]);
+  this.value = "";
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  document.getElementById("resetBox").hidden = false;
+});
+document.getElementById("resetCancel").addEventListener("click", function(){
+  document.getElementById("resetBox").hidden = true;
+});
+document.getElementById("resetConfirm").addEventListener("click", function(){
+  state.total = 0; state.correct = 0; state.streak = 0; state.best = 0; state.history = [];
+  updateStats(); renderHistory();
+  document.getElementById("resetBox").hidden = true;
+  showDataMsg("成績をリセットしました。", true);
+});
+
+newQuestion();
+</script>
+</body>
+</html>
